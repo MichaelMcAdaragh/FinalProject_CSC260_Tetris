@@ -21,12 +21,12 @@ namespace FinalProject_CSC260_Tetris
         private double _moveTimeAllowed;
         public int MaxRotatationsAllowed { get; } = 15;
 
-
+        private bool _gameIsOver;
         private int _score;     // Score and Level can be read from anywhere,
         private int _totalRowsCleared;
         public int Level
         {
-            get { return _totalRowsCleared / 1; }   // Level is based on rows cleared. calculates every time value is needed.
+            get { return _totalRowsCleared / 10; }   // Level is based on rows cleared. calculates every time value is needed.
         }
         private int _highestLevel;                 // tracks highest level year achieved.
         private double _levelUpCongratsTimeAllowed;
@@ -36,6 +36,7 @@ namespace FinalProject_CSC260_Tetris
         // Default Game Constructor
         public Game()
         {
+            _gameIsOver = false;
             TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];   // Tetris Game Board is an CellColor matrix.
             _rng = new Random();                                                        // Instantiate pseudorandom number generator.
             
@@ -48,59 +49,55 @@ namespace FinalProject_CSC260_Tetris
 
             _levelUpCongratsTimeAllowed = 0;
             _congratsTimeAllowed = 0;
-            _spawnRandomTetromino();
+            
+            _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful                                                              
+
+            // activate piece cells
+            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
         }
 
         // Game Methods
 
         // private void _spawnRandomTetromino(CellColor[,] matrix)
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
-        private void _spawnRandomTetromino()
+        private bool _spawnRandomTetrominoSuccessful()
         {
             switch ((TetrominoType)_rng.Next(0, 7))  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
-                    var i_piece = new I_Piece(TetrisGameBoard);
-                    _currentPiece = i_piece;
-                    break;
+                    _currentPiece = new I_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.O:
-                    var o_piece = new O_Piece(TetrisGameBoard);
-                    _currentPiece = o_piece;
-                    break;
+                    _currentPiece = new O_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.T:
-                    var t_piece = new T_Piece(TetrisGameBoard);
-                    _currentPiece = t_piece;
-                    break;
+                    _currentPiece = new T_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.S:
-                    var s_piece = new S_Piece(TetrisGameBoard);
-                    _currentPiece = s_piece;
-                    break;
+                    _currentPiece = new S_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.Z:
-                    var z_piece = new Z_Piece(TetrisGameBoard);
-                    _currentPiece = z_piece;
-                    break;
+                    _currentPiece = new Z_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.J:
-                    var j_piece = new J_Piece(TetrisGameBoard);
-                    _currentPiece = j_piece;
-                    break;
+                    _currentPiece = new J_Piece(TetrisGameBoard); break;
 
                 case TetrominoType.L:
-                    var l_piece = new L_Piece(TetrisGameBoard);
-                    _currentPiece = l_piece;
-                    break;
+                    _currentPiece = new L_Piece(TetrisGameBoard); break;
+
+                default: _currentPiece = null; break;
             }
+            if (_currentPiece == null)
+                return false;
+
+            else
+                return true;
+        }
         // Tetris Guidelines:   (I currently have L & Z spawning rounded to the right in defiance of the guidelines.)
         //All tetrominoes spawn horizontally.
         //The I and O tetrominoes spawn centrally, and the other, 3-cell wide tetrominoes spawn rounded to the left.
         //The J, L and T spawn flat-side first, while I, S and Z spawn in their upper horizontal orientation.
-        }
         
-
         // private Color _toRayLibColor(Cellcolor color)
         // convert from CellColor to RayLib Color.
         private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion Allows abstraction between Raylib and my Underlying Logic.
@@ -123,6 +120,7 @@ namespace FinalProject_CSC260_Tetris
         // Display Game Board.
         public void DisplayGameBoard()   // Runs inside the window's while loop.
         {
+            // Main Gameboard
             for (int row = 0; row < GameSettings.Height; row++)                           // nested for loop is drawn same as terminal output.
             {
                 for (int col = 0; col < GameSettings.Width; col++)                        // but pixel math instead of ASCII characters.
@@ -144,6 +142,8 @@ namespace FinalProject_CSC260_Tetris
                     Raylib_cs.Color.DarkGray);                                                    // rectangle color DarkGray
                 }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
             }
+
+            // Text Outputs
             Raylib.DrawText($"Level: {Level}",  // Level
                 10 + GameSettings.CellSize,
                 10 + GameSettings.CellSize,
@@ -180,6 +180,14 @@ namespace FinalProject_CSC260_Tetris
                     30,
                     Raylib_cs.Color.White);
                 }
+            }
+            if (_gameIsOver)          // Temporary level up congrats pop up
+            {
+                Raylib.DrawText("Game Over!",
+                ((GameSettings.WindowWidth / 2) - (Raylib.MeasureText("Level Up!", 50) / 2)) + GameSettings.CellSize,
+                10 + (5 * GameSettings.CellSize),
+                50,
+                Raylib_cs.Color.White);
             }
         }
 
@@ -256,36 +264,14 @@ namespace FinalProject_CSC260_Tetris
                     _totalRowsCleared += rowsCompleted;
                     _checkForLevelUp(changeInTime);     // can change increase congrats time allowed
                     // _gameIsOver() !!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    _spawnRandomTetromino();
+                    _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful
                 }
             }            
         }
 
-        // private void _lowerCells(int row)
-        // lower the cells above the given row
-        private void _lowerCells(int givenRow)
-        {
-            for (int row = givenRow - 1; row > 0; row--)    //lower every cell above the cleared row.
-            {                                               //will want to start 1 row above cleared row hence row = givenRow - 1, then work backward towards top hence row--
-                for (int col = 0; col < GameSettings.Width; col++)       // work left to right
-                {
-                    CellColor cellColor = TetrisGameBoard[col,row];      // store the cells color
-                    TetrisGameBoard[col, row] = CellColor.Empty;         // turn off the cell
-                    if(row < GameSettings.Height)
-                        TetrisGameBoard[col, row + 1] = cellColor;       // fill in the cell below it.
-                }
-            }
-        }
 
-        // private void _clearRow()
-        // Clear a row. Move Blocks Above Down.
-        private void _clearRow(int givenRow)
-        {
-            for (int col = 0; col < GameSettings.Width; col++)          // work left to right
-            {
-                TetrisGameBoard[col,givenRow] = CellColor.Empty;
-            }
-        }
+
+       
 
         // private int _rowsCompleted(CellColor[,] matrix)
         // return the number of rows completed.
@@ -308,8 +294,8 @@ namespace FinalProject_CSC260_Tetris
 
                 if (cellsOccupied == 10)
                 {
-                    _clearRow(row);
-                    _lowerCells(row);
+                    GameUtilities.ClearRowCells(TetrisGameBoard, row);
+                    GameUtilities.LowerCells(TetrisGameBoard,row);
                     rowsCompleted++;
                 }
             }
@@ -326,7 +312,7 @@ namespace FinalProject_CSC260_Tetris
             {
                 case 1:
                     _score += (40 * (Level + 1));
-                    return "One Line Cleared!";
+                    return "Line Cleared!";
 
                 case 2:
                     _score += (100 * (Level + 1));
@@ -350,7 +336,7 @@ namespace FinalProject_CSC260_Tetris
         {            
             if (Level > _highestLevel) // if a level up occured
             {
-                _moveTimeAllowed *= Math.Pow(0.90, Level);   // exponential decay of time to move
+                _moveTimeAllowed *= Math.Pow(0.95, Level);   // exponential decay of time to move
                 _highestLevel = Level;                   // update new high level
                 _levelUpCongratsTimeAllowed = 3;               // reset timer to 3 seconds          
             }

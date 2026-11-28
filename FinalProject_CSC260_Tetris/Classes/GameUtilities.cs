@@ -48,5 +48,33 @@ namespace FinalProject_CSC260_Tetris
 
             return isAllowed;
         }
+
+        // OTHER UTILITIES //
+
+        // private void _clearRow()
+        // Clear a given row.
+        public static void ClearRowCells(CellColor[,] matrix, int givenRow)
+        {
+            for (int col = 0; col < GameSettings.Width; col++)          // work left to right
+            {
+                matrix[col, givenRow] = CellColor.Empty;
+            }
+        }
+
+        // private void _lowerCells(int row)
+        // lower the cells above the given row
+        public static void LowerCells(CellColor[,] matrix, int givenRow)
+        {
+            for (int row = givenRow - 1; row > 0; row--)    //lower every cell above the cleared row.
+            {                                               //will want to start 1 row above cleared row hence row = givenRow - 1, then work backward towards top hence row--
+                for (int col = 0; col < GameSettings.Width; col++)       // work left to right
+                {
+                    CellColor cellColor = matrix[col, row];      // store the cells color
+                    matrix[col, row] = CellColor.Empty;         // turn off the cell
+                    if (row < GameSettings.Height)
+                        matrix[col, row + 1] = cellColor;       // fill in the cell below it.
+                }
+            }
+        }
     }
 }

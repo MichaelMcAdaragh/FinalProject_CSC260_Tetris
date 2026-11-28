@@ -10,7 +10,7 @@ namespace FinalProject_CSC260_Tetris
     {
         // TetrominoPiece Fields & Properties:
         
-        protected CellCoords[] PiecePos = new CellCoords[4]; // Array of xy int coord structs that represents each of the piece's cell positions.
+        public CellCoords[] PiecePos { get; protected set; } = new CellCoords[4]; // Array of xy int coord structs that represents each of the piece's cell positions.
         protected PivotCoords PiecePivot;  // xy double coord struct that represents the exact radial pivot of the piece's rotation.
         public CellColor PieceColor { get; protected set; }    // stores the enumerated cell color of the piece.
         protected int PieceRotationState = (int)RotationState.Deg000; // store rotation state. initialized at zero degrees.

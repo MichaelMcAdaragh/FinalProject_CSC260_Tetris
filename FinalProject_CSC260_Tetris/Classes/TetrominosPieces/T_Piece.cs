@@ -20,9 +20,6 @@ namespace FinalProject_CSC260_Tetris
 
             // set piece color
             PieceColor = CellColor.Purple;
-
-            // activate piece cells
-            FillPieceCells(matrix, PiecePos, PieceColor);
         }
     }
 }
