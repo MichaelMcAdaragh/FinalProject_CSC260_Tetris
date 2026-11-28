@@ -15,30 +15,39 @@ namespace FinalProject_CSC260_Tetris
         internal CellColor[,] TetrisGameBoard;      // Declare Matrix for TetrisGameBoard
         private TetrominoPiece _currentPiece;       // Declare private variable for the current piece.
         private Random _rng;                        // Declare variable for private Random Number Object.
+        
+
         private double _timer;
-        private double _timeAllowed;
+        private double _moveTimeAllowed;
         public int MaxRotatationsAllowed { get; } = 15;
 
-        public int Score { get; private set; }      // Score and Level can be read from anywhere,
-        public int TotalRowsCleared { get; private set; }
+
+        private int _score;     // Score and Level can be read from anywhere,
+        private int _totalRowsCleared;
         public int Level
         {
-            get { return TotalRowsCleared / 10; }   // Level is based on rows cleared. calculates every time value is needed.
+            get { return _totalRowsCleared / 1; }   // Level is based on rows cleared. calculates every time value is needed.
         }
-        private int _highestLevel;   // tracks highest level year achieved.
-
+        private int _highestLevel;                 // tracks highest level year achieved.
+        private double _levelUpCongratsTimeAllowed;
+        private double _congratsTimeAllowed;
+        private string _congratsString;
+        
         // Default Game Constructor
         public Game()
         {
-            Score = 0;                                                                  // Score and Level start at Zero.
-            TotalRowsCleared = 0;
-            _highestLevel = 0;
-
             TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];   // Tetris Game Board is an CellColor matrix.
-
             _rng = new Random();                                                        // Instantiate pseudorandom number generator.
+            
+            _score = 0;                                                                  // Score and Level start at Zero.
+            _totalRowsCleared = 0;
+            _highestLevel = 0;           
+
             _timer = 0; // secs                                                         // game loop move timer starts at 0
-            _timeAllowed = 1; // secs                                                  // game loop interval starts at 2 secs
+            _moveTimeAllowed = 1; // secs                                                   // game loop interval starts at 2 secs
+
+            _levelUpCongratsTimeAllowed = 0;
+            _congratsTimeAllowed = 0;
             _spawnRandomTetromino();
         }
 
@@ -135,23 +144,43 @@ namespace FinalProject_CSC260_Tetris
                     Raylib_cs.Color.DarkGray);                                                    // rectangle color DarkGray
                 }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
             }
-            Raylib.DrawText($"Level: {Level}",
+            Raylib.DrawText($"Level: {Level}",  // Level
                 10 + GameSettings.CellSize,
                 10 + GameSettings.CellSize,
                 18,
                 Raylib_cs.Color.White);
 
-            Raylib.DrawText($"Rows Cleared: {TotalRowsCleared}",
+            Raylib.DrawText($"Rows Cleared: {_totalRowsCleared}",    // Rows Cleared
                 30 + (3 * GameSettings.CellSize),
                 10 + GameSettings.CellSize,
                 18,
                 Raylib_cs.Color.White);
 
-            Raylib.DrawText($"Score: {Score}", 
+            Raylib.DrawText($"Score: {_score}",      // Score
                 40 + (7 * GameSettings.CellSize),
                 10 + GameSettings.CellSize,
                 18,
                 Raylib_cs.Color.White);
+
+            if (_levelUpCongratsTimeAllowed > 0)          // Temporary level up congrats pop up
+            {
+                Raylib.DrawText("Level Up!",
+                ((GameSettings.WindowWidth / 2 ) - (Raylib.MeasureText("Level Up!", 50) / 2)) + GameSettings.CellSize,
+                10 + (5 * GameSettings.CellSize),
+                50,
+                Raylib_cs.Color.White);
+            }
+            if (_congratsTimeAllowed > 0)          // Temporary level up congrats pop up
+            {
+                if (_congratsString != null)        // Check for freak case where _addToScore_getCongratsString() returns null value to _congratsString.
+                {
+                    Raylib.DrawText(_congratsString,
+                    ((GameSettings.WindowWidth / 2) - (Raylib.MeasureText(_congratsString, 30) / 2)) + GameSettings.CellSize,
+                    10 + (8 * GameSettings.CellSize),
+                    30,
+                    Raylib_cs.Color.White);
+                }
+            }
         }
 
         // public void HandleUserInput()
@@ -200,11 +229,17 @@ namespace FinalProject_CSC260_Tetris
         // runs in the window's while loop. forces the piece to drop at regular intervals - initially every two seconds.
         public void GameLoopTimer(double changeInTime)
         {
-            _timer += changeInTime;         // change in time between frames at 60 FPS. approx 0.01666 secs per frame.
+            _timer += changeInTime;             // update timers
+
+            if(_levelUpCongratsTimeAllowed > 0)
+                _levelUpCongratsTimeAllowed -= changeInTime;
+
+            if (_congratsTimeAllowed > 0)
+                _congratsTimeAllowed -= changeInTime;
 
             if (_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1))       // If Piece has space to move below.
             {
-                if (_timer >= _timeAllowed)
+                if (_timer >= _moveTimeAllowed)
                 {
                     _timer = 0;                                                 // Reset _dropTimer for next drop
                     _currentPiece.Move(TetrisGameBoard, Direction.Down);        // Move Piece Down Automatically.
@@ -212,18 +247,18 @@ namespace FinalProject_CSC260_Tetris
             }
             else
             {
-                if (_timer >= _timeAllowed)
+                if (_timer >= _moveTimeAllowed)
                 {   // "Lock-in piece." No need to actually do anything
 
                     // PEFORM TETROMINO'S END OF LIFE OPERATIONS:               // This chunck of code is where most
                     int rowsCompleted = _clearRowsAndReportQuantity();          // of the operations occure.
-                    _addToScore(rowsCompleted);
-                    TotalRowsCleared += rowsCompleted;
-                    _checkForSpeedUp();
+                    _congratsString = _addToScore_getCongratsString(rowsCompleted);
+                    _totalRowsCleared += rowsCompleted;
+                    _checkForLevelUp(changeInTime);     // can change increase congrats time allowed
                     // _gameIsOver() !!!!!!!!!!!!!!!!!!!!!!!!!!!
                     _spawnRandomTetromino();
                 }
-            }
+            }            
         }
 
         // private void _lowerCells(int row)
@@ -283,42 +318,41 @@ namespace FinalProject_CSC260_Tetris
        
         // private void _addToScore(int rows_completed)
         // add to score based on number of rows completed
-        private void _addToScore(int rowsCompleted)     // Base on standard tetris rules.
+        private string? _addToScore_getCongratsString(int rowsCompleted)     // Base on standard tetris rules.
         {
+            _congratsTimeAllowed = 2;
+
             switch (rowsCompleted)
             {
                 case 1:
-                    Score += (40 * (Level + 1));    break;
+                    _score += (40 * (Level + 1));
+                    return "One Line Cleared!";
 
                 case 2:
-                    Score += (100 * (Level + 1));   break;
+                    _score += (100 * (Level + 1));
+                    return "Two Lines Cleared!";
 
                 case 3:
-                    Score += (300 * (Level + 1));   break;
+                    _score += (300 * (Level + 1));
+                    return "Three Lines Cleared!";
 
                 case 4:
-                    Score += (1200 * (Level + 1));  break;
+                    _score += (1200 * (Level + 1));
+                    return "Tetris!";
 
-                default: break;            
+                default: return null;
             }
         }
 
         // private void _checkScoreForLevelUp(int score)
         // check score and increment level if eligible.
-        private void _checkForSpeedUp()
-        {
+        private void _checkForLevelUp(double changeInTime)
+        {            
             if (Level > _highestLevel) // if a level up occured
             {
-                _timeAllowed *= .95;    // 5% faster per level?     alternately: /*Math.Pow(0.90, Level);*/ exponential decay
-                _highestLevel = Level;  // update new high level
-                   
-             //  Would like to get some LevelUp Congrats to Display Here???
-             //  
-             //   Raylib.DrawText("Level Up!",
-             //  10 + (4 * GameSettings.CellSize),
-             //  10 + (6 * GameSettings.CellSize),
-             //  30,
-             //  Color.White);
+                _moveTimeAllowed *= Math.Pow(0.90, Level);   // exponential decay of time to move
+                _highestLevel = Level;                   // update new high level
+                _levelUpCongratsTimeAllowed = 3;               // reset timer to 3 seconds          
             }
         }
 
