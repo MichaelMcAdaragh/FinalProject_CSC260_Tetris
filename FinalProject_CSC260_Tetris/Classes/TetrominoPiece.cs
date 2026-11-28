@@ -8,30 +8,31 @@ namespace FinalProject_CSC260_Tetris
 {
     abstract class TetrominoPiece
     {
-        // TetrominoPiece Fields & Properties:
-        
+        // TetrominoPiece Fields & Properties:        
         public CellCoords[] PiecePos { get; protected set; } = new CellCoords[4]; // Array of xy int coord structs that represents each of the piece's cell positions.
         protected PivotCoords PiecePivot;  // xy double coord struct that represents the exact radial pivot of the piece's rotation.
         public CellColor PieceColor { get; protected set; }    // stores the enumerated cell color of the piece.
         protected int PieceRotationState = (int)RotationState.Deg000; // store rotation state. initialized at zero degrees.
         public int MaxBottomRotationsAllowed { get; set; } = 15;        
         // Kick Offset Table:
-        private static CellCoords[,] _defaultKickOffsets = new CellCoords[8, 5]    // 8 Rotation states =
+        private CellCoords[,] _defaultKickOffsets = new CellCoords[8, 5]    // 8 Rotation states =
         // I piece is exception and will overwrite this data          // 4 Clockwise rotation states + 4 Counterclockwise rotation states.
         
         {   // Test 1             // Test 2                // Test 3               // Test 4               // Test 5
-/* 0 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0,-2),   new CellCoords(-1, 2)},  // 0  // note, y coords must be inverted                                                                                                                   // 
-/* 0 -> L */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1,-1),  new CellCoords(0,-2),   new CellCoords( 1, 2)},  // 1
+/* 0 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0, 2),   new CellCoords(-1, 2)},  // 0  // note, y coords must be inverted                                                                                                                   // 
+/* 0 -> L */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1,-1),  new CellCoords(0, 2),   new CellCoords( 1, 2)},  // 1
 
-/* R -> 0 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0, 2),   new CellCoords( 1,-2)},  // 2
-/* R -> 2 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0, 2),   new CellCoords( 1,-2)},  // 3
+/* R -> 0 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0,-2),   new CellCoords( 1,-2)},  // 2
+/* R -> 2 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0,-2),   new CellCoords( 1,-2)},  // 3
                                                                                                                       // 
-/* 2 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0,-2),   new CellCoords(-1, 2)},  // 4
-/* 2 -> L */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1,-1),  new CellCoords(0,-2),   new CellCoords( 1, 2)},  // 5                
+/* 2 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0, 2),   new CellCoords(-1, 2)},  // 4
+/* 2 -> L */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1,-1),  new CellCoords(0, 2),   new CellCoords( 1, 2)},  // 5                
   
-/* L -> 2 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0, 2),   new CellCoords(-1,-2)},  // 6
-/* L -> 0 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0, 2),   new CellCoords(-1,-2)},  // 7
+/* L -> 2 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0,-2),   new CellCoords(-1,-2)},  // 6
+/* L -> 0 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0,-2),   new CellCoords(-1,-2)},  // 7
         };
+        protected virtual CellCoords[,] DefaultKickOffsets { get { return _defaultKickOffsets; } }
+
         // protected virtual CellCoords[,] KickOffSets => _defaultKickOffsets;
 
         // Legend from tetris.wiki/Super_Rotation_System page:
@@ -153,7 +154,7 @@ namespace FinalProject_CSC260_Tetris
         }
 
         // BOUNDS CHECKING & COLLISION //
-
+        // Checks if a piece can move to a given x y coordinate offset.
         public bool PieceCanMove(CellColor[,] matrix, int change_x, int change_y)    // Used by game loop to determine between droptime and locktime.
         {
             ClearPieceCells(matrix, PiecePos);
@@ -188,31 +189,31 @@ namespace FinalProject_CSC260_Tetris
                 {
                     case (int)RotationState.Deg000:
                         if (direction == (int)RotationalDirection.Clockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.InitialtoRight, attempt];
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.InitialtoRight, attempt];  // had to update to the Kick offset property instead of the private variable so I piece can override with it own kick offset table.
 
                         else if (direction == RotationalDirection.CounterClockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.InitialtoLeft, attempt]; break;
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.InitialtoLeft, attempt]; break;
 
                     case (int)RotationState.Deg090:
                         if (direction == RotationalDirection.Clockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.RighttoOpposite, attempt];
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.RighttoOpposite, attempt];
 
                         else if (direction == RotationalDirection.CounterClockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.RighttoInitial, attempt]; break;
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.RighttoInitial, attempt]; break;
 
                     case (int)RotationState.Deg180:
                         if (direction == RotationalDirection.Clockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.OppositetoLeft, attempt];
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.OppositetoLeft, attempt];
 
                         else if (direction == RotationalDirection.CounterClockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.OppositetoRight, attempt]; break;
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.OppositetoRight, attempt]; break;
 
                     case (int)RotationState.Deg270:
                         if (direction == RotationalDirection.Clockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.LefttoInitial, attempt];
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.LefttoInitial, attempt];
 
                         else if (direction == RotationalDirection.CounterClockwise)
-                            kickOffset = _defaultKickOffsets[(int)RotationAttempt.LefttoOpposite, attempt]; break;
+                            kickOffset = DefaultKickOffsets[(int)RotationAttempt.LefttoOpposite, attempt]; break;
                 }
                 return kickOffset;
             }

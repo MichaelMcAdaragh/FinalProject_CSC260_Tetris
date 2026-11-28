@@ -62,6 +62,8 @@ namespace FinalProject_CSC260_Tetris
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
         private bool _spawnRandomTetrominoSuccessful()
         {
+            bool succeeded = true;
+
             switch ((TetrominoType)_rng.Next(0, 7))  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
@@ -88,10 +90,18 @@ namespace FinalProject_CSC260_Tetris
                 default: _currentPiece = null; break;
             }
             if (_currentPiece == null)
-                return false;
-
+                succeeded = false;
             else
-                return true;
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    if (!GameUtilities.CellIsEmpty(TetrisGameBoard, _currentPiece.PiecePos[i].X, _currentPiece.PiecePos[i].Y))
+                    {
+                        succeeded = false;
+                    }
+                }
+            }
+            return succeeded;
         }
         // Tetris Guidelines:   (I currently have L & Z spawning rounded to the right in defiance of the guidelines.)
         //All tetrominoes spawn horizontally.
@@ -184,7 +194,7 @@ namespace FinalProject_CSC260_Tetris
             if (_gameIsOver)          // Temporary level up congrats pop up
             {
                 Raylib.DrawText("Game Over!",
-                ((GameSettings.WindowWidth / 2) - (Raylib.MeasureText("Level Up!", 50) / 2)) + GameSettings.CellSize,
+                ((GameSettings.WindowWidth / 2) - (Raylib.MeasureText("Game Over!", 50) / 2)) + GameSettings.CellSize,
                 10 + (5 * GameSettings.CellSize),
                 50,
                 Raylib_cs.Color.White);
@@ -262,16 +272,11 @@ namespace FinalProject_CSC260_Tetris
                     int rowsCompleted = _clearRowsAndReportQuantity();          // of the operations occure.
                     _congratsString = _addToScore_getCongratsString(rowsCompleted);
                     _totalRowsCleared += rowsCompleted;
-                    _checkForLevelUp(changeInTime);     // can change increase congrats time allowed
-                    // _gameIsOver() !!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful
+                    _checkForLevelUp(changeInTime);                             // can change increase congrats time allowed
+                    _gameIsOver = !_spawnRandomTetrominoSuccessful();           // game is over if spawn random tetromino is not successful
                 }
             }            
-        }
-
-
-
-       
+        }       
 
         // private int _rowsCompleted(CellColor[,] matrix)
         // return the number of rows completed.
