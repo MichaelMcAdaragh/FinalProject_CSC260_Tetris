@@ -35,6 +35,7 @@
 // Claude was used to obtain rotational concepts such as the pivot, the pivot offset, and the 90 degree case of the trigonometric rotation formula.
 // Rotational Kick offsets were explained at a high level.
 // It was used to discuss how to keep my modular arithmatic for rotation state from breaking. (the answer was to add 4 so result does not go negative.)
+// It was also used to learn the basics of making a Clickable box for "Play Again?" button using Raylib Utilities.
 
 // AI was occassionally used for debugging hints. Mostly stuff like a return statement on the wrong side of a curly bracket inside a for loop.
 
@@ -68,8 +69,9 @@ namespace FinalProject_CSC260_Tetris.Main           // Credit Claude on the basi
             //////////////////////////////////////////////////////////////////////////////////////////////// RAYLIB METHODS / GAME LOOP SETUP
             while (!Raylib.WindowShouldClose())             // while user attempt to close window == false.
             {
-            //////////////////////////////////////////////////////////////////////////////////////////////// MY CODE - HANDLE INPUT & HANDLE GAME LOOP EVENTS
-
+                //////////////////////////////////////////////////////////////////////////////////////////////// MY CODE - HANDLE INPUT & HANDLE GAME LOOP EVENTS
+                if (game.RestartIsRequested)
+                    game = new Game();               
 
                 game.HandleUserInput();                     // (handles user inputs to move a piece)
                 game.GameLoopTimer(Raylib.GetFrameTime());  // GetFrameTime() is currently 1/60 of a sec (Because thats the same as 60FPS)

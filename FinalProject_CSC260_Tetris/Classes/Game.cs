@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq.Expressions;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -22,6 +23,7 @@ namespace FinalProject_CSC260_Tetris
         public int MaxRotatationsAllowed { get; } = 15;
 
         private bool _gameIsOver;
+        public bool RestartIsRequested { get; private set; }
         private int _score;     // Score and Level can be read from anywhere,
         private int _totalRowsCleared;
         public int Level
@@ -50,7 +52,8 @@ namespace FinalProject_CSC260_Tetris
             _levelUpCongratsTimeAllowed = 0;
             _congratsTimeAllowed = 0;
             
-            _gameIsOver = /*!*/_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful                                                              
+            _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful
+            RestartIsRequested = false;
 
             // activate piece cells
             TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
@@ -199,25 +202,31 @@ namespace FinalProject_CSC260_Tetris
                 50,
                 Raylib_cs.Color.White);
 
-                Raylib.DrawRectangle(
-                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2), // x
-                    GameSettings.CellSize + (GameSettings.WindowHeight / 3),                                          // y
-                    (5 * GameSettings.CellSize),                                                                      // width
-                    (2 * GameSettings.CellSize),                                                                      // height
-                    Raylib_cs.Color.DarkGray);
+                int buttonX = (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2);
+                int buttonY = GameSettings.CellSize + (GameSettings.WindowHeight / 3);
+                int buttonWidth = (5 * GameSettings.CellSize);
+                int buttonHeight = (2 * GameSettings.CellSize);
 
-                Raylib.DrawRectangleLines(
-                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2), // x
-                    GameSettings.CellSize + (GameSettings.WindowHeight / 3),                                          // y
-                    (5 * GameSettings.CellSize),                                                                      // width
-                    (2 * GameSettings.CellSize),                                                                      // height
-                    Raylib_cs.Color.LightGray);
+                Raylib.DrawRectangle( buttonX, buttonY, buttonWidth, buttonHeight, Raylib_cs.Color.DarkGray);
+
+                Raylib.DrawRectangleLines( buttonX, buttonY, buttonWidth, buttonHeight, Raylib_cs.Color.LightGray);
 
                 Raylib.DrawText("Play Again?",
-                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2) + ((5 * GameSettings.CellSize) / 2) - (Raylib.MeasureText("Play Again?", 30) / 2), // x
-                    25 + GameSettings.CellSize + (GameSettings.WindowHeight / 3),
-                    30,
-                    Raylib_cs.Color.LightGray);
+                    buttonX + (buttonWidth / 2) - (Raylib.MeasureText("Play Again?", 30) / 2), 25 + buttonY, 30, Raylib_cs.Color.LightGray);
+
+                Vector2 mousePos = Raylib.GetMousePosition();   // Vector2 is a C# struct type with x,y floats.
+
+                if (mousePos.X >= buttonX && mousePos.X <= buttonX + buttonWidth)
+                {                                                                       // if mouse position is inside play again rectangle.
+                    if(mousePos.Y >= buttonY && mousePos.Y <= buttonY + buttonHeight)
+                    {
+                        if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+                        {
+                            RestartIsRequested = true;
+                            //Game game = new Game();
+                        }
+                    }
+                }                 
             }
         }
 
