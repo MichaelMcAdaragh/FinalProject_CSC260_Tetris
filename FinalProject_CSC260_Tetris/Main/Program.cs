@@ -7,7 +7,7 @@
 
 // CREDITS AND ATTRIBUTIONS:
 
-// Human Collaborators:
+// Human Comrades & Collaborators:
 
 // Alexey Pajitov:
 // Thanks to the father of Tetris(1984) for developing the Tetris game concept.
@@ -23,17 +23,24 @@
 // Limited AI use disclosure:
 
 // Code obtained from AI:
-// Claude was used to provide Raylib code snippets and help with the standard layout of the game loop.
-// It was used to obtain Raylib Methods: Raylib.InitWindow(), Raylib.SetTargetFPS(), Raylib.BeginDrawing, Raylib.Draw.Rectangle() ect.
+// Claude was used to help write bool rotatedSuccessfully() function. I had the correct return type and parameters and all the right elements figured out.
+// I was actually pretty close to the final result but after a 12 hour session I gave into curiosity & temptation and peaked at a solution.
+// After reviewing it, it was too close to my intentions not to keep. This was is the only such piece of non-original code in the project.
+// Clade was also used to provide Raylib code snippets and help with the standard layout of the game loop.
+// It was used to obtain Raylib Methods: Raylib.InitWindow(), Raylib.SetTargetFPS(), Raylib.BeginDrawing, Raylib.Draw.Rectangle(), Draw.Text(), ect.
 // It was used to templete out the operational order of a Raylib game loop.
 // It was used to templete out an accumulator timer working off of frames per second to control when game loop operations occur.
 
 // Concepts obtained from AI:
 // Claude was used to obtain rotational concepts such as the pivot, the pivot offset, and the 90 degree case of the trigonometric rotation formula.
 // Rotational Kick offsets were explained at a high level.
+// It was used to discuss how to keep my modular arithmatic for rotation state from breaking. (the answer was to add 4 so result does not go negative.)
+
+// AI was occassionally used for debugging hints. Mostly stuff like a return statement on the wrong side of a curly bracket inside a for loop.
 
 // All other code not specified was developed by me, Michael McAdaragh(2026).
-
+// I estimate spending about four full weeks of time on this from conception to completion.
+// Now I have a fun executable the Tetris Company might not appreciate! Enjoy!
 //////////////////////////////////////////////////////////////////////////////////
 
 // Added to project via Visual Studio Community's Manage Nuget Feature. I Chose top result for raylib-cs.

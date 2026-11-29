@@ -50,7 +50,7 @@ namespace FinalProject_CSC260_Tetris
             _levelUpCongratsTimeAllowed = 0;
             _congratsTimeAllowed = 0;
             
-            _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful                                                              
+            _gameIsOver = /*!*/_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful                                                              
 
             // activate piece cells
             TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
@@ -198,6 +198,26 @@ namespace FinalProject_CSC260_Tetris
                 10 + (5 * GameSettings.CellSize),
                 50,
                 Raylib_cs.Color.White);
+
+                Raylib.DrawRectangle(
+                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2), // x
+                    GameSettings.CellSize + (GameSettings.WindowHeight / 3),                                          // y
+                    (5 * GameSettings.CellSize),                                                                      // width
+                    (2 * GameSettings.CellSize),                                                                      // height
+                    Raylib_cs.Color.DarkGray);
+
+                Raylib.DrawRectangleLines(
+                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2), // x
+                    GameSettings.CellSize + (GameSettings.WindowHeight / 3),                                          // y
+                    (5 * GameSettings.CellSize),                                                                      // width
+                    (2 * GameSettings.CellSize),                                                                      // height
+                    Raylib_cs.Color.LightGray);
+
+                Raylib.DrawText("Play Again?",
+                    (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2) + ((5 * GameSettings.CellSize) / 2) - (Raylib.MeasureText("Play Again?", 30) / 2), // x
+                    25 + GameSettings.CellSize + (GameSettings.WindowHeight / 3),
+                    30,
+                    Raylib_cs.Color.LightGray);
             }
         }
 

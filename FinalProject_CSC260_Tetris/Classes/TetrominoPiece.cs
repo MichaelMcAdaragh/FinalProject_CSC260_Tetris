@@ -111,33 +111,33 @@ namespace FinalProject_CSC260_Tetris
         {
             CellCoords? validKick = _validKick(matrix, direction);
             if (validKick == null)
-                return false;
+                return false;                   // exits here and returns false if _validKick() returns null.
+                                                // implied else:
+            ClearPieceCells(matrix, PiecePos);  // erase piece so its new position doesn't intersect with itself
 
-            ClearPieceCells(matrix, PiecePos);
-
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 4; i++)         // for each cell in the piece
             {
                 double x_pivotOffset = PiecePos[i].X - PiecePivot.X;    // find individual cell's X offset from Pivot.
                 double y_pivotOffset = PiecePos[i].Y - PiecePivot.Y;    // find individual cell's Y offset from Pivot.
 
                 if (direction == RotationalDirection.Clockwise && validKick != null)
                 {
-                    PiecePos[i].X = (int)(PiecePivot.X - y_pivotOffset) + validKick.Value.X;    // Update Location of block's X 90 degrees clockwise.
-                    PiecePos[i].Y = (int)(PiecePivot.Y + x_pivotOffset) + validKick.Value.Y;    // Update Location of block's Y 90 degrees clockwise.
+                    PiecePos[i].X = (int)(PiecePivot.X - y_pivotOffset) + validKick.Value.X;    // Update Location of cells's X 90 degrees clockwise.
+                    PiecePos[i].Y = (int)(PiecePivot.Y + x_pivotOffset) + validKick.Value.Y;    // Update Location of cells's Y 90 degrees clockwise.
                 }
                 else if (direction == RotationalDirection.CounterClockwise && validKick != null)
                 {
-                    PiecePos[i].X = (int)(PiecePivot.X + y_pivotOffset) + validKick.Value.X;     // Update Location of block's X 90 degrees counter clockwise.
-                    PiecePos[i].Y = (int)(PiecePivot.Y - x_pivotOffset) + validKick.Value.Y;     // Update Location of block's Y 90 degrees counter clockwise.
+                    PiecePos[i].X = (int)(PiecePivot.X + y_pivotOffset) + validKick.Value.X;     // Update Location of cell's X 90 degrees counter clockwise.
+                    PiecePos[i].Y = (int)(PiecePivot.Y - x_pivotOffset) + validKick.Value.Y;     // Update Location of cell's Y 90 degrees counter clockwise.
                 }                  
             }
-            PiecePivot.X += (double)validKick.Value.X;                      // Update Pivot
+            PiecePivot.X += (double)validKick.Value.X;                      // Update Piece Pivot Coordinates
             PiecePivot.Y += (double)validKick.Value.Y;
 
             if (direction == RotationalDirection.Clockwise)
-                PieceRotationState = (PieceRotationState + (int)RotationState.Deg090) % 4;
+                PieceRotationState = (PieceRotationState + (int)RotationState.Deg090) % 4;      // use modular arithmatic. There are only four rotation states.
             else
-                PieceRotationState = (PieceRotationState + 4 - (int)RotationState.Deg090) % 4;
+                PieceRotationState = (PieceRotationState + 4 - (int)RotationState.Deg090) % 4;  // +4 term insures result is positive number--as it should be
 
             FillPieceCells(matrix, PiecePos, PieceColor);
             return true;
@@ -232,8 +232,8 @@ namespace FinalProject_CSC260_Tetris
             ClearPieceCells(matrix, PiecePos);       // Clear Piece From Game Board Matrix.            
 
             int attempts = 0;
-            bool? succeeded = false;
-            while (attempts < 5 && succeeded == false)
+            bool? kickSucceeded = false;
+            while (attempts < 5 && kickSucceeded == false)
             {
                 int timesSucceeded = 4;                                             // starts at 4, if any are deducted, test fails.
 
@@ -273,10 +273,10 @@ namespace FinalProject_CSC260_Tetris
                     }
                 }
                 if (timesSucceeded < 4)
-                    succeeded = false;
+                    kickSucceeded = false;
                 else
                 {
-                    succeeded = true;
+                    kickSucceeded = true;
                     validKick = kickOffset;
                 }
 
