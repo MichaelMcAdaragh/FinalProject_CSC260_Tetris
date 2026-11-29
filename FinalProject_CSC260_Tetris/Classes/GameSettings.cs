@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace FinalProject_CSC260_Tetris
+﻿namespace FinalProject_CSC260_Tetris
 {
     static class GameSettings
     {                                           // Auto-Property makes data read only,

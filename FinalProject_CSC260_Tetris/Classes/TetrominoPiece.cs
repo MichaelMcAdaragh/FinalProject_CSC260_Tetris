@@ -1,10 +1,4 @@
-﻿using Raylib_cs;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
-using System.Text;
-
-namespace FinalProject_CSC260_Tetris
+﻿namespace FinalProject_CSC260_Tetris
 {
     abstract class TetrominoPiece
     {

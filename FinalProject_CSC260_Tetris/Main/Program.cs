@@ -12,13 +12,15 @@
 // Alexey Pajitov:
 // Thanks to the father of Tetris(1984) for developing the Tetris game concept.
 
+// Tetris.wiki was used to obtain Kick Offset Tables and to review Scoring Systems (I kept it simple and used BPS scoring system).
 // https://tetris.wiki:
+// https://tetris.wiki/Random_Generator information about 7 Bag random selection.
 // https://tetris.wiki/Super_Rotation_System
 // https://tetris.wiki/Scoring
-// Tetris.wiki was used to obtain Kick Offset Tables and to review Scoring Systems (I kept it simple and used BPS scoring system).
 
 // Ramon Santamaria and Raylib Community:
 // Developers of Raylib. Used for GUI and user input.
+// https://www.raylib.com/index.html
 
 // Limited AI use disclosure:
 
@@ -35,6 +37,7 @@
 // Claude was used to obtain rotational concepts such as the pivot, the pivot offset, and the 90 degree case of the trigonometric rotation formula.
 // Rotational Kick offsets were explained at a high level.
 // It was used to discuss how to keep my modular arithmatic for rotation state from breaking. (the answer was to add 4 so result does not go negative.)
+// It explained what a Vector2 struct in C# was. (Basically my CellCoords struct but floating point instead of integer.)
 // It was also used to learn the basics of making a Clickable box for "Play Again?" button using Raylib Utilities.
 
 // AI was occassionally used for debugging hints. Mostly stuff like a return statement on the wrong side of a curly bracket inside a for loop.
@@ -47,9 +50,6 @@
 // Added to project via Visual Studio Community's Manage Nuget Feature. I Chose top result for raylib-cs.
 // Raylib is a free open source library that abstracts away connecting your code's logic to your hardware.
 using Raylib_cs;    // As a beginner, I found it useful for this project as well an amateur Conway's Game of Life.
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.CompilerServices;
 
 namespace FinalProject_CSC260_Tetris.Main           // Credit Claude on the basics of the Raylib Game Loop.
 {
