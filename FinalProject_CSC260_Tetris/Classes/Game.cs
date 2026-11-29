@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Linq.Expressions;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace FinalProject_CSC260_Tetris
@@ -21,6 +22,7 @@ namespace FinalProject_CSC260_Tetris
         private double _timer;
         private double _moveTimeAllowed;
         public int MaxRotatationsAllowed { get; } = 15;
+        protected double _hardDropLagTimer = 0.02;
 
         private bool _gameIsOver;
         public bool RestartIsRequested { get; private set; }
@@ -133,7 +135,7 @@ namespace FinalProject_CSC260_Tetris
         // Display Game Board.
         public void DisplayGameBoard()   // Runs inside the window's while loop.
         {
-            // Main Gameboard
+            // MAIN GAME BOARD
             for (int row = 0; row < GameSettings.Height; row++)                           // nested for loop is drawn same as terminal output.
             {
                 for (int col = 0; col < GameSettings.Width; col++)                        // but pixel math instead of ASCII characters.
@@ -156,7 +158,9 @@ namespace FinalProject_CSC260_Tetris
                 }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
             }
 
-            // Text Outputs
+            // HUD (heads up display)
+
+            // TEXT
             Raylib.DrawText($"Level: {Level}",  // Level
                 10 + GameSettings.CellSize,
                 10 + GameSettings.CellSize,
@@ -175,6 +179,20 @@ namespace FinalProject_CSC260_Tetris
                 18,
                 Raylib_cs.Color.White);
 
+            Raylib.DrawText($"Level: {Level}",  // Level
+                10 + GameSettings.CellSize,
+                10 + GameSettings.CellSize,
+                18,
+                Raylib_cs.Color.White);
+
+            // Availible Moves Prompt
+            Raylib.DrawText($"Arrows: Left, Right, Down  Space: Hard Drop  \n     F : CounterClockwise  G : Clockwise",  // Level
+                GameSettings.CellSize - 30,
+                20 + GameSettings.WindowHeight + (2* GameSettings.CellSize),
+                20,
+                Raylib_cs.Color.White);
+
+            // GAME EVENT NOTIFICATIONS 
             if (_levelUpCongratsTimeAllowed > 0)          // Temporary level up congrats pop up
             {
                 Raylib.DrawText("Level Up!",
@@ -202,8 +220,8 @@ namespace FinalProject_CSC260_Tetris
                 50,
                 Raylib_cs.Color.White);
 
-                int buttonX = (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2);
-                int buttonY = GameSettings.CellSize + (GameSettings.WindowHeight / 3);
+                int buttonX = (GameSettings.WindowWidth / 2) - ((4 * GameSettings.CellSize) / 2) + (GameSettings.CellSize / 2); // Horiz centered.
+                int buttonY = GameSettings.CellSize + (GameSettings.WindowHeight / 3); // 1/3 the way from the top plus a cell height
                 int buttonWidth = (5 * GameSettings.CellSize);
                 int buttonHeight = (2 * GameSettings.CellSize);
 
@@ -232,7 +250,7 @@ namespace FinalProject_CSC260_Tetris
 
         // public void HandleUserInput()
         // take raw input from the user
-        public void HandleUserInput()
+        public void HandleUserInput(double changeInTime)
         {
             bool moveSucceeded = false;
 
@@ -240,30 +258,37 @@ namespace FinalProject_CSC260_Tetris
             switch (key)
             {
                 case KeyboardKey.Left:
-                    /*moveSucceeded =*/
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Left);
                     break;
 
                 case KeyboardKey.Right:
-                    /*moveSucceeded =*/
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Right);
                     break;
 
                 case KeyboardKey.Down:
-                    /*moveSucceeded =*/
-                    moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);
+                    moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);                    
                     break;
 
-                case KeyboardKey.J:
-                    /*moveSucceeded =*/
+                case KeyboardKey.Space: // Hard Drop.                    
+                    while(_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1))
+                    {
+                        moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);
+                        Raylib.BeginDrawing(); // need to do it this way to get a cool animation.
+                        DisplayGameBoard();
+                        Raylib.EndDrawing();
+                        Raylib.WaitTime(.01); // secs
+                    }
+                    break;
+
+                case KeyboardKey.G:
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, RotationalDirection.Clockwise);
                     break;
 
                 case KeyboardKey.F:
-                    /*moveSucceeded =*/
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, RotationalDirection.CounterClockwise);
                     break;
             }
+
             if (!_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1) && moveSucceeded)        // This allow up to 15 infinity spins
             {
                 if (_currentPiece.MaxBottomRotationsAllowed > 0)

@@ -89,20 +89,25 @@ namespace FinalProject_CSC260_Tetris
 
         public bool Move(CellColor[,] matrix, Direction direction)      // MOVE FUNCTION
         {
+            bool shiftedSuccessfully = false;
+
             switch (direction)
             {
                 case Direction.Left:                        // LEFT                  
-                    return _pieceShiftedSuccessfully(matrix, -1, 0); // (x--, y + 0)
+                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, -1, 0); // (x--, y + 0)
+                    break;
 
                 case Direction.Right:                       // RIGHT
-                    return _pieceShiftedSuccessfully(matrix, 1, 0); // (x++, y + 0);
+                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, 1, 0); // (x++, y + 0);
+                    break;
 
                 case Direction.Down:                        // DOWN
-                    return _pieceShiftedSuccessfully(matrix, 0, 1); // (x + 0, y++)
+                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, 0, 1); // (x + 0, y++)
+                    break;
 
-                default:
-                    return false;
+                default: shiftedSuccessfully = false; break;                    
             }
+            return shiftedSuccessfully;
         }
 
         // private void _rotatedSuccessfully(CellColor[,] matrix, RotationalDirection direction)
