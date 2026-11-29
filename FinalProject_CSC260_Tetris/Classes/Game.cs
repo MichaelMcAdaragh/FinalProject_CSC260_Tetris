@@ -9,7 +9,7 @@ namespace FinalProject_CSC260_Tetris
         internal CellColor[,] TetrisGameBoard;      // Declare Matrix for TetrisGameBoard
         private TetrominoPiece _currentPiece;       // Declare private variable for the current piece.
         private Random _rng;                        // Declare variable for private Random Number Object.
-        
+        private List<TetrominoType> _bagOfSevenPieces = new List<TetrominoType>(); // need to initialize this so its not null.
 
         private double _timer;
         private double _moveTimeAllowed;
@@ -53,17 +53,27 @@ namespace FinalProject_CSC260_Tetris
             TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
         }
 
-
-
         // Game Methods
 
         // private void _spawnRandomTetromino(CellColor[,] matrix)
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
         private bool _spawnRandomTetrominoSuccessful()
-        {
+        {                                                                       // 7Bag algorithm makes game way fairer and good example of Lists.
+            if (_bagOfSevenPieces.Count() == 0)                                 // if random piece bag is empty
+            {
+                foreach (TetrominoType type in Enum.GetValues<TetrominoType>()) // get the value of every enum in the enum TetrominoType
+                {
+                    _bagOfSevenPieces.Add(type);                                // Add each on to the list.
+                }
+            }
+            //int randomDraw = _rng.Next(0, _bagOfSevenPieces.Count());           // randomly draw a piece from the list
+            TetrominoType pieceType = _bagOfSevenPieces[_rng.Next(0, _bagOfSevenPieces.Count())];
+            _bagOfSevenPieces.Remove(pieceType);                                   // remove the piece from the bag.
+
+
             bool succeeded = true;  // return true or false. if cannot spawn game is over.
 
-            switch ((TetrominoType)_rng.Next(0, 7))  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
+            switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
                     _currentPiece = new I_Piece(TetrisGameBoard); break;
