@@ -266,18 +266,22 @@ namespace FinalProject_CSC260_Tetris
                     break;
 
                 case KeyboardKey.Down:
-                    moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);                    
+                    moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);
+                    _score++;   // soft drop bonus
                     break;
 
                 case KeyboardKey.Space: // Hard Drop.                    
-                    while(_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1))
+                    while(_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1)) // while piece can move down
                     {
-                        moveSucceeded = _currentPiece.Move(TetrisGameBoard, Direction.Down);
+                        _currentPiece.Move(TetrisGameBoard, Direction.Down); // move down
                         Raylib.BeginDrawing(); // need to do it this way to get a cool animation.
                         DisplayGameBoard();
                         Raylib.EndDrawing();
-                        Raylib.WaitTime(.01); // secs
+                        Raylib.WaitTime(.01); // secs // slow while loop for effect.
+                        _score += 2;          // hard drop bonus per cell
                     }
+                    _timer = _moveTimeAllowed; // No more move time allowed for hard drop
+                    moveSucceeded = false;     // Disable the if statement at the bottom that allows infinity spins after hard drop;
                     break;
 
                 case KeyboardKey.G:
@@ -289,7 +293,7 @@ namespace FinalProject_CSC260_Tetris
                     break;
             }
 
-            if (!_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1) && moveSucceeded)        // This allow up to 15 infinity spins
+            if (!_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1) && moveSucceeded == true)        // This allow up to 15 infinity spins
             {
                 if (_currentPiece.MaxBottomRotationsAllowed > 0)
                 _timer = 0;
