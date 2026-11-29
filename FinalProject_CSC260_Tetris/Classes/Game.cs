@@ -21,7 +21,6 @@ namespace FinalProject_CSC260_Tetris
 
         private double _timer;
         private double _moveTimeAllowed;
-        public int MaxRotatationsAllowed { get; } = 15;
         protected double _hardDropLagTimer = 0.02;
 
         private bool _gameIsOver;
@@ -44,6 +43,7 @@ namespace FinalProject_CSC260_Tetris
             TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];   // Tetris Game Board is an CellColor matrix.
             _rng = new Random();                                                        // Instantiate pseudorandom number generator.
             
+
             _score = 0;                                                                  // Score and Level start at Zero.
             _totalRowsCleared = 0;
             _highestLevel = 0;           
@@ -61,13 +61,15 @@ namespace FinalProject_CSC260_Tetris
             TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
         }
 
+
+
         // Game Methods
 
         // private void _spawnRandomTetromino(CellColor[,] matrix)
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
         private bool _spawnRandomTetrominoSuccessful()
         {
-            bool succeeded = true;
+            bool succeeded = true;  // return true or false. if cannot spawn game is over.
 
             switch ((TetrominoType)_rng.Next(0, 7))  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
@@ -91,19 +93,12 @@ namespace FinalProject_CSC260_Tetris
 
                 case TetrominoType.L:
                     _currentPiece = new L_Piece(TetrisGameBoard); break;
-
-                default: _currentPiece = null; break;
             }
-            if (_currentPiece == null)
-                succeeded = false;
-            else
+            for (int i = 0; i < 4; i++)
             {
-                for (int i = 0; i < 4; i++)
+                if (!GameUtilities.CellIsEmpty(TetrisGameBoard, _currentPiece.PiecePos[i].X, _currentPiece.PiecePos[i].Y))
                 {
-                    if (!GameUtilities.CellIsEmpty(TetrisGameBoard, _currentPiece.PiecePos[i].X, _currentPiece.PiecePos[i].Y))
-                    {
-                        succeeded = false;
-                    }
+                    succeeded = false;
                 }
             }
             return succeeded;
@@ -158,7 +153,7 @@ namespace FinalProject_CSC260_Tetris
                 }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
             }
 
-            // HUD (heads up display)
+            // HUD (HEADS UP DISPLAY)
 
             // TEXT
             Raylib.DrawText($"Level: {Level}",  // Level
@@ -186,7 +181,7 @@ namespace FinalProject_CSC260_Tetris
                 Raylib_cs.Color.White);
 
             // Availible Moves Prompt
-            Raylib.DrawText($"Arrows: Left, Right, Down  Space: Hard Drop  \n     F : CounterClockwise  G : Clockwise",  // Level
+            Raylib.DrawText($"Arrows: Left, Right, Down  Space: Hard Drop  \n     D : CounterClockwise  F : Clockwise",  // Level
                 GameSettings.CellSize - 30,
                 20 + GameSettings.WindowHeight + (2* GameSettings.CellSize),
                 20,
@@ -284,11 +279,11 @@ namespace FinalProject_CSC260_Tetris
                     moveSucceeded = false;     // Disable the if statement at the bottom that allows infinity spins after hard drop;
                     break;
 
-                case KeyboardKey.G:
+                case KeyboardKey.F:
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, RotationalDirection.Clockwise);
                     break;
 
-                case KeyboardKey.F:
+                case KeyboardKey.D:
                     moveSucceeded = _currentPiece.Move(TetrisGameBoard, RotationalDirection.CounterClockwise);
                     break;
             }

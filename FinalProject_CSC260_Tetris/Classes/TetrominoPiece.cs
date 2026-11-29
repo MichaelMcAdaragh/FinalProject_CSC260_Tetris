@@ -13,7 +13,7 @@ namespace FinalProject_CSC260_Tetris
         protected PivotCoords PiecePivot;  // xy double coord struct that represents the exact radial pivot of the piece's rotation.
         public CellColor PieceColor { get; protected set; }    // stores the enumerated cell color of the piece.
         protected int PieceRotationState = (int)RotationState.Deg000; // store rotation state. initialized at zero degrees.
-        public int MaxBottomRotationsAllowed { get; set; } = 15;        
+        public int MaxBottomRotationsAllowed = 15; // limits infinity spins to 15       
         // Kick Offset Table:
         private CellCoords[,] _defaultKickOffsets = new CellCoords[8, 5]    // 8 Rotation states =
         // I piece is exception and will overwrite this data          // 4 Clockwise rotation states + 4 Counterclockwise rotation states.
@@ -89,7 +89,7 @@ namespace FinalProject_CSC260_Tetris
 
         public bool Move(CellColor[,] matrix, Direction direction)      // MOVE FUNCTION
         {
-            bool shiftedSuccessfully = false;
+            bool shiftedSuccessfully;
 
             switch (direction)
             {
@@ -140,8 +140,9 @@ namespace FinalProject_CSC260_Tetris
             PiecePivot.Y += (double)validKick.Value.Y;
 
             if (direction == RotationalDirection.Clockwise)
-                PieceRotationState = (PieceRotationState + (int)RotationState.Deg090) % 4;      // use modular arithmatic. There are only four rotation states.
-            else
+                PieceRotationState = (PieceRotationState + (int)RotationState.Deg090) % 4;      // use modular arithmatic. 4 states: deg000, deg090, deg180, deg270.
+                                                                                                // degrees are modular: deg270 + deg090 = deg000
+            else if (direction == RotationalDirection.CounterClockwise)                         // final position is the remainder of the sum of rotations.
                 PieceRotationState = (PieceRotationState + 4 - (int)RotationState.Deg090) % 4;  // +4 term insures result is positive number--as it should be
 
             FillPieceCells(matrix, PiecePos, PieceColor);
@@ -178,8 +179,7 @@ namespace FinalProject_CSC260_Tetris
             FillPieceCells(matrix, PiecePos, PieceColor);
 
             return isAllowed;
-        }
-        
+        }        
         // KICK OFFSET / ROTATION HELPER METHODS
 
         // private bool _kick(CellColor[,] matrix, RotationState rotationState) !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -226,7 +226,6 @@ namespace FinalProject_CSC260_Tetris
                 kickOffset = null;
             return kickOffset;
         }
-
         // _validKick()
         // returns a valid rotation &/ KickOffset, null if no valid rotation/offsets
         private CellCoords? _validKick(CellColor[,] matrix, RotationalDirection direction)
@@ -238,29 +237,28 @@ namespace FinalProject_CSC260_Tetris
 
             int attempts = 0;
             bool? kickSucceeded = false;
-            while (attempts < 5 && kickSucceeded == false)
+            while (attempts < 5 && kickSucceeded == false) // while kick offsets remain in the given row of the table and the successful one has not been found,
             {
                 int timesSucceeded = 4;                                             // starts at 4, if any are deducted, test fails.
 
                 CellCoords? kickOffset = _fromKickOffsetMatrix(direction , attempts);
 
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 4; i++) // for each cell
                 {                                                           
-                    double X_offsetFromPivot = PiecePos[i].X - PiecePivot.X;         // find blocks's X offset from Pivot.
-                    double Y_offsetFromPivot = PiecePos[i].Y - PiecePivot.Y;         // find block's Y offset from Pivot.
+                    double X_offsetFromPivot = PiecePos[i].X - PiecePivot.X;         // find cells's X offset from Pivot.
+                    double Y_offsetFromPivot = PiecePos[i].Y - PiecePivot.Y;         // find cells's Y offset from Pivot.
 
                     if (direction == RotationalDirection.Clockwise)
                     {
-                        testPiecePos.X = (int)(PiecePivot.X - Y_offsetFromPivot);    // Record test location of each cells's .X 90 degrees clockwise.
-                        testPiecePos.Y = (int)(PiecePivot.Y + X_offsetFromPivot);    // Record test location of each cells's Y 90 degrees clockwise.
-
-                        
-                        if (kickOffset != null)
+                        testPiecePos.X = (int)(PiecePivot.X - Y_offsetFromPivot);    // Record test location of each cells's .X 90 degrees clockwise rotation.
+                        testPiecePos.Y = (int)(PiecePivot.Y + X_offsetFromPivot);    // Record test location of each cells's Y 90 degrees clockwise rotation.
+                                                
+                        if (kickOffset != null) //if a kickOffset was returned and stored
                         {
-                            testPiecePos.X += kickOffset.Value.X;    // .Value has to come directly after nullable wrapper
-                            testPiecePos.Y += kickOffset.Value.Y;    // Apply KickOffset to Test Position
+                            testPiecePos.X += kickOffset.Value.X;    // .Value has to come directly after nullable wrapper (CellCords? kickOffset)
+                            testPiecePos.Y += kickOffset.Value.Y;    // Apply KickOffset to Test Positions
                         }
-                        if (!GameUtilities.CellCanMoveTo(matrix, testPiecePos.X, testPiecePos.Y))  // Check if the move was allowed
+                        if (!GameUtilities.CellCanMoveTo(matrix, testPiecePos.X, testPiecePos.Y))  // Check if the move was not allowed
                             timesSucceeded--;
                     }
                     else if (direction == RotationalDirection.CounterClockwise)     // Flipping the signs on these two lines results in CounterClockWise rotation.
@@ -268,22 +266,22 @@ namespace FinalProject_CSC260_Tetris
                         testPiecePos.X = (int)(PiecePivot.X + Y_offsetFromPivot);    // Record test location of each cells's .X 90 degrees counterclockwise.
                         testPiecePos.Y = (int)(PiecePivot.Y - X_offsetFromPivot);    // Record test location of each cells's Y 90 degrees counterclockwise.
 
-                        if (kickOffset != null)
+                        if (kickOffset != null) //if a kickOffset was returned and stored
                         {
-                            testPiecePos.X += kickOffset.Value.X;    // Apply KickOffset To Test Position
+                            testPiecePos.X += kickOffset.Value.X;    // Apply KickOffset To Test Positions
                             testPiecePos.Y += kickOffset.Value.Y;
                         }
-                        if (!GameUtilities.CellCanMoveTo(matrix, testPiecePos.X, testPiecePos.Y))
+                        if (!GameUtilities.CellCanMoveTo(matrix, testPiecePos.X, testPiecePos.Y)) // Check if move was not allowed
                             timesSucceeded--;
                     }
                 }
-                if (timesSucceeded < 4)
-                    kickSucceeded = false;
-                else
+                if (timesSucceeded == 4)     // if all 4 cells succeeded,
                 {
                     kickSucceeded = true;
                     validKick = kickOffset;
                 }
+                else
+                    kickSucceeded = false;                
 
                 attempts++;
             }
