@@ -180,7 +180,7 @@ namespace FinalProject_CSC260_Tetris
                 {
                     Raylib.DrawRectangleLines(                    // make sure ghost doesn't draw over _currentPiece
                     ghostPos[i].X * GameSettings.CellSize + (GameSettings.CellSize),
-                    (ghostPos[i].Y * GameSettings.CellSize) + (2 * GameSettings.CellSize),                                // outline ghost cell in white.
+                    (ghostPos[i].Y * GameSettings.CellSize) + (GameSettings.CellSize),                                // outline ghost cell in white.
                     GameSettings.CellSize,
                     GameSettings.CellSize,
                     Raylib_cs.Color.White);
@@ -201,7 +201,7 @@ namespace FinalProject_CSC260_Tetris
                     // My Adaptation of the following Claude Snippet:
                     Raylib.DrawRectangle(                                               // fills each cell with the correct cell color.
                     col * GameSettings.CellSize + (GameSettings.CellSize),              // calculates current pos X in pixels
-                    row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
+                    row * GameSettings.CellSize + (GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
                     GameSettings.CellSize,                                              // rectangle width in pixels
                     GameSettings.CellSize,                                              // rectangle height in pixels
                     _toRayLibColor(TetrisGameBoard[col, row])); // !!!! Fills cell in with the correct cell color for its game board position. !!!!
@@ -209,7 +209,7 @@ namespace FinalProject_CSC260_Tetris
                     // This Snippet from Claude:
                     Raylib.DrawRectangleLines(                                          // draws a gray rectangle around each cell.
                     col * GameSettings.CellSize + (GameSettings.CellSize),              // calculates current pos X in pixels
-                    row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels
+                    row * GameSettings.CellSize + (GameSettings.CellSize),          // calculates current pos Y in pixels
                     GameSettings.CellSize,                                              // rectangle width in pixels
                     GameSettings.CellSize,                                              // rectangle height in pixels
                     Raylib_cs.Color.DarkGray);                                                    // rectangle color DarkGray
@@ -218,37 +218,58 @@ namespace FinalProject_CSC260_Tetris
             _drawGhostPiece();
 
             // HUD (HEADS UP DISPLAY)
-
-            // TEXT
-            Raylib.DrawText($"Level: {Level}",  // Level
-                10 + GameSettings.CellSize,
-                10 + GameSettings.CellSize,
-                18,
+            int hudOffsetX = (2 * GameSettings.CellSize) + GameSettings.WindowWidth;
+            
+            // next piece
+            Raylib.DrawText($"Next Piece:",      // Score
+                hudOffsetX,
+                GameSettings.CellSize,
+                23,
                 Raylib_cs.Color.White);
 
-            Raylib.DrawText($"Rows Cleared: {_totalRowsCleared}",    // Rows Cleared
-                30 + (3 * GameSettings.CellSize),
-                10 + GameSettings.CellSize,
-                18,
+            
+
+            for (int row = 0; row < 6; row++)                           // nested for loop is drawn same as terminal output.
+            {
+                for (int col = 0; col < 5; col++)                        // but pixel math instead of ASCII characters.
+                {
+                    // My Adaptation of the following Claude Snippet:
+                   // Raylib.DrawRectangle(                                               // fills each cell with the correct cell color.
+                   // col * GameSettings.CellSize + (GameSettings.CellSize),              // calculates current pos X in pixels
+                   // row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
+                   // GameSettings.CellSize,                                              // rectangle width in pixels
+                   // GameSettings.CellSize,                                              // rectangle height in pixels
+                   // _toRayLibColor(TetrisGameBoard[col, row])); // !!!! Fills cell in with the correct cell color for its game board position. !!!!
+
+                    // This Snippet from Claude:
+                    Raylib.DrawRectangleLines(                                          // draws a gray rectangle around each cell.
+                    col * GameSettings.CellSize + (hudOffsetX),              // calculates current pos X in pixels
+                    row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels
+                    GameSettings.CellSize,                                              // rectangle width in pixels
+                    GameSettings.CellSize,                                              // rectangle height in pixels
+                    Raylib_cs.Color.DarkGray);                                                    // rectangle color DarkGray
+                }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
+            }
+
+            // Score Level & Rows Cleared HUD
+            Raylib.DrawText($"Score:\n\nLevel:\n\nRows:",      // Score
+                hudOffsetX,
+                (9 * GameSettings.CellSize),
+                25,
                 Raylib_cs.Color.White);
 
-            Raylib.DrawText($"Score: {_score}",      // Score
-                40 + (7 * GameSettings.CellSize),
-                10 + GameSettings.CellSize,
-                18,
+            Raylib.DrawText($"{_score} \n\n{Level} \n\n{_totalRowsCleared}",      // Score
+                hudOffsetX + (3 * GameSettings.CellSize),
+                (9 * GameSettings.CellSize),
+                25,
                 Raylib_cs.Color.White);
 
-            Raylib.DrawText($"Level: {Level}",  // Level
-                10 + GameSettings.CellSize,
-                10 + GameSettings.CellSize,
-                18,
-                Raylib_cs.Color.White);
 
             // Availible Moves Prompt
-            Raylib.DrawText($"Arrows: Left, Right, Down  Space: Hard Drop  \n     D : CounterClockwise  F : Clockwise",  // Level
-                GameSettings.CellSize - 30,
-                20 + GameSettings.WindowHeight + (2* GameSettings.CellSize),
-                20,
+            Raylib.DrawText($"Moves:\n\nArrow Keys:\nLeft, Right, Down\n\nSpace Bar:\nHard Drop \n\nD : CounterClockwise\nF : Clockwise",  // Level
+                hudOffsetX,
+                (14 * GameSettings.CellSize),
+                24,
                 Raylib_cs.Color.White);
 
             // GAME EVENT NOTIFICATIONS 

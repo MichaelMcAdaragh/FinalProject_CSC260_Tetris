@@ -61,8 +61,8 @@ namespace FinalProject_CSC260_Tetris.Main           // Credit Claude on the basi
     {
         static void Main(string[] args)
         {   //////////////////////////////////////////////////////////////////////////////////////////////// RAYLIB METHODS - SETUP WINDOW AND RUN SPEED
-            Raylib.InitWindow(GameSettings.WindowWidth + (2 * GameSettings.CellSize),
-                GameSettings.WindowHeight + (4 * GameSettings.CellSize), "Tetris");   // This creates the window.
+            Raylib.InitWindow(GameSettings.WindowWidth + (9 * GameSettings.CellSize),
+                GameSettings.WindowHeight + (2 * GameSettings.CellSize), "Tetris");   // This creates the window.
             Raylib.SetTargetFPS(60);                                                  // limits game loop to 60 Frames per second.
             //////////////////////////////////////////////////////////////////////////////////////////////// MY CODE / METHODS
 
