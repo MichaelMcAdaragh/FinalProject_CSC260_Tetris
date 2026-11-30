@@ -10,6 +10,7 @@ namespace FinalProject_CSC260_Tetris
         // Game Fields & Properties:
         internal CellColor[,] TetrisGameBoard;      // Declare Matrix for TetrisGameBoard
         private TetrominoPiece _currentPiece;       // Declare private variable for the current piece.
+        private TetrominoPiece _nextPiece;          // Variable to store next piece
         private Random _rng;                        // Declare variable for private Random Number Object.
         private List<TetrominoType> _bagOfSevenPieces = new List<TetrominoType>(); // need to initialize this so its not null.
 
@@ -51,7 +52,8 @@ namespace FinalProject_CSC260_Tetris
             _levelUpCongratsTimeAllowed = 0;
             _congratsTimeAllowed = 0;
             
-            _gameIsOver = !_spawnRandomTetrominoSuccessful(); // game is over if NOT spawn random tetromino is successful
+            _currentPiece = _spawnTetromino(_randomBagofSeven()); // game is over if NOT spawn random tetromino is successful
+            _nextPiece = _spawnTetromino(_randomBagofSeven());
             RestartIsRequested = false;
 
             // activate piece cells
@@ -59,13 +61,8 @@ namespace FinalProject_CSC260_Tetris
         }
 
         // Game Methods
-
-        // private void _spawnRandomTetromino(CellColor[,] matrix)
-        // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
-        private bool _spawnRandomTetrominoSuccessful()
+        private TetrominoType _randomBagofSeven()
         {
-            _moveTimeAllowed = _fallMoveTimeAllowed;
-            
             // 7Bag algorithm makes game way fairer and good example of Lists.
             if (_bagOfSevenPieces.Count() == 0)                                 // if random piece bag is empty
             {
@@ -74,36 +71,49 @@ namespace FinalProject_CSC260_Tetris
                     _bagOfSevenPieces.Add(type);                                // Add each on to the list.
                 }
             }
-            //int randomDraw = _rng.Next(0, _bagOfSevenPieces.Count());           // randomly draw a piece from the list
             TetrominoType pieceType = _bagOfSevenPieces[_rng.Next(0, _bagOfSevenPieces.Count())];
-            _bagOfSevenPieces.Remove(pieceType);                                   // remove the piece from the bag.
+            _bagOfSevenPieces.Remove(pieceType);
+            return pieceType;                                                         // remove the piece from the bag.
+        }
 
 
-            bool succeeded = true;  // return true or false. if cannot spawn game is over.
+        // private void _spawnRandomTetromino(CellColor[,] matrix)
+        // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
+        private TetrominoPiece _spawnTetromino(TetrominoType pieceType)
+        {
+            _moveTimeAllowed = _fallMoveTimeAllowed;            
+
+            TetrominoPiece piece = null;            
 
             switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
-                    _currentPiece = new I_Piece(); break;
+                    piece = new I_Piece(); break;
 
                 case TetrominoType.O:
-                    _currentPiece = new O_Piece(); break;
+                    piece = new O_Piece(); break;
 
                 case TetrominoType.T:
-                    _currentPiece = new T_Piece(); break;
+                    piece = new T_Piece(); break;
 
                 case TetrominoType.S:
-                    _currentPiece = new S_Piece(); break;
+                    piece = new S_Piece(); break;
 
                 case TetrominoType.Z:
-                    _currentPiece = new Z_Piece(); break;
+                    piece = new Z_Piece(); break;
 
                 case TetrominoType.J:
-                    _currentPiece = new J_Piece(); break;
+                    piece = new J_Piece(); break;
 
                 case TetrominoType.L:
-                    _currentPiece = new L_Piece(); break;
+                    piece = new L_Piece(); break;
             }
+            return piece;
+        }
+        private bool _newPieceCanSpawn()
+        {
+            bool succeeded = true;  // return true or false. if cannot spawn game is over.
+
             for (int i = 0; i < 4; i++)
             {
                 if (!GameUtilities.CellIsEmpty(TetrisGameBoard, _currentPiece.PiecePos[i].X, _currentPiece.PiecePos[i].Y))
@@ -113,14 +123,15 @@ namespace FinalProject_CSC260_Tetris
             }
             return succeeded;
         }
-        // Tetris Guidelines:   (I currently have L & Z spawning rounded to the right in defiance of the guidelines.)
-        //All tetrominoes spawn horizontally.
-        //The I and O tetrominoes spawn centrally, and the other, 3-cell wide tetrominoes spawn rounded to the left.
-        //The J, L and T spawn flat-side first, while I, S and Z spawn in their upper horizontal orientation.
-        
-        // private Color _toRayLibColor(Cellcolor color)
-        // convert from CellColor to RayLib Color.
-        private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion Allows abstraction between Raylib and my Underlying Logic.
+
+// Tetris Guidelines:   (I currently have L & Z spawning rounded to the right in defiance of the guidelines.)
+//All tetrominoes spawn horizontally.
+//The I and O tetrominoes spawn centrally, and the other, 3-cell wide tetrominoes spawn rounded to the left.
+//The J, L and T spawn flat-side first, while I, S and Z spawn in their upper horizontal orientation.
+
+// private Color _toRayLibColor(Cellcolor color)
+// convert from CellColor to RayLib Color.
+private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion Allows abstraction between Raylib and my Underlying Logic.
         {
             return color switch                         // Cool switch syntax!!! outputs corresponding Color (Raylib) from CellColor inputs.
             {
@@ -224,7 +235,7 @@ namespace FinalProject_CSC260_Tetris
             Raylib.DrawText($"Next Piece:",      // Score
                 hudOffsetX,
                 GameSettings.CellSize,
-                23,
+                24,
                 Raylib_cs.Color.White);
 
             
@@ -412,7 +423,9 @@ namespace FinalProject_CSC260_Tetris
                     _congratsString = _addToScore_getCongratsString(rowsCompleted);
                     _totalRowsCleared += rowsCompleted;
                     _checkForLevelUp(changeInTime);                             // can change increase congrats time allowed
-                    _gameIsOver = !_spawnRandomTetrominoSuccessful();           // game is over if spawn random tetromino is not successful
+                    _currentPiece = _nextPiece;                                 // next piece becomes current piece.
+                    _gameIsOver = !_newPieceCanSpawn();                         // game is over if new piece can't spawn
+                    _nextPiece = _spawnTetromino(_randomBagofSeven());    // replenish next tetromino
                 }
             }            
         }       
