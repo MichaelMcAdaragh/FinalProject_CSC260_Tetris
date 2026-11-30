@@ -1,6 +1,7 @@
 ﻿using Raylib_cs;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Transactions;
 
 namespace FinalProject_CSC260_Tetris
 {
@@ -14,6 +15,7 @@ namespace FinalProject_CSC260_Tetris
 
         private double _timer;
         private double _moveTimeAllowed;
+        private double _fallMoveTimeAllowed;
         protected double _hardDropLagTimer = 0.02;
 
         private bool _gameIsOver;
@@ -41,8 +43,10 @@ namespace FinalProject_CSC260_Tetris
             _totalRowsCleared = 0;
             _highestLevel = 0;           
 
-            _timer = 0; // secs                                                         // game loop move timer starts at 0
+            _timer = 0; // secs 
+            
             _moveTimeAllowed = 1; // secs                                                   // game loop interval starts at 2 secs
+            _fallMoveTimeAllowed = _moveTimeAllowed;                                        // game loop move timer starts at 0
 
             _levelUpCongratsTimeAllowed = 0;
             _congratsTimeAllowed = 0;
@@ -59,7 +63,10 @@ namespace FinalProject_CSC260_Tetris
         // private void _spawnRandomTetromino(CellColor[,] matrix)
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
         private bool _spawnRandomTetrominoSuccessful()
-        {                                                                       // 7Bag algorithm makes game way fairer and good example of Lists.
+        {
+            _moveTimeAllowed = _fallMoveTimeAllowed;
+            
+            // 7Bag algorithm makes game way fairer and good example of Lists.
             if (_bagOfSevenPieces.Count() == 0)                                 // if random piece bag is empty
             {
                 foreach (TetrominoType type in Enum.GetValues<TetrominoType>()) // get the value of every enum in the enum TetrominoType
@@ -277,6 +284,7 @@ namespace FinalProject_CSC260_Tetris
                 int buttonWidth = (5 * GameSettings.CellSize);
                 int buttonHeight = (2 * GameSettings.CellSize);
 
+                // Play Again? Button
                 Raylib.DrawRectangle( buttonX, buttonY, buttonWidth, buttonHeight, Raylib_cs.Color.DarkGray);
 
                 Raylib.DrawRectangleLines( buttonX, buttonY, buttonWidth, buttonHeight, Raylib_cs.Color.LightGray);
@@ -293,7 +301,6 @@ namespace FinalProject_CSC260_Tetris
                         if (Raylib.IsMouseButtonPressed(MouseButton.Left))
                         {
                             RestartIsRequested = true;
-                            //Game game = new Game();
                         }
                     }
                 }                 
@@ -329,7 +336,7 @@ namespace FinalProject_CSC260_Tetris
                         Raylib.BeginDrawing(); // need to do it this way to get a cool animation.
                         DisplayGameBoard();
                         Raylib.EndDrawing();
-                        Raylib.WaitTime(.01); // secs // slow while loop for effect.
+                        Raylib.WaitTime(.01); // secs // slow while loop for cool hard drop effect.
                         _score += 2;          // hard drop bonus per cell
                     }
                     _timer = _moveTimeAllowed; // No more move time allowed for hard drop
@@ -345,9 +352,10 @@ namespace FinalProject_CSC260_Tetris
                     break;
             }
 
-            if (!_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1) && moveSucceeded == true)        // This allow up to 15 infinity spins
+            if (!_currentPiece.PieceCanMove(TetrisGameBoard, 0, 1) && moveSucceeded == true)  //if piece cant move down and move succeeded,      // This allow up to 15 infinity spins
             {
                 if (_currentPiece.MaxBottomRotationsAllowed > 0)
+                _moveTimeAllowed = 1;
                 _timer = 0;
                 _currentPiece.MaxBottomRotationsAllowed--;
             }
@@ -451,9 +459,9 @@ namespace FinalProject_CSC260_Tetris
         {            
             if (Level > _highestLevel) // if a level up occured
             {
-                _moveTimeAllowed *= Math.Pow(0.95, Level);   // exponential decay of time to move
-                _highestLevel = Level;                   // update new high level
-                _levelUpCongratsTimeAllowed = 3;               // reset timer to 3 seconds          
+                _fallMoveTimeAllowed *= Math.Pow(0.97, Level);      // exponential decay of time to move
+                _highestLevel = Level;                              // update new high level
+                _levelUpCongratsTimeAllowed = 3;                    // reset timer to 3 seconds          
             }
         }
 
