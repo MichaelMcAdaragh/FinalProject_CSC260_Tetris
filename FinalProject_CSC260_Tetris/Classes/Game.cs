@@ -1,5 +1,6 @@
 ﻿using Raylib_cs;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace FinalProject_CSC260_Tetris
 {
@@ -127,6 +128,59 @@ namespace FinalProject_CSC260_Tetris
                 _ => Raylib_cs.Color.Black
             };
         }
+        
+        // Ghost Piece
+        // _ghostPieceCanMoveDown()
+        private bool _ghostPieceCanMoveDown(CellColor[,] matrix,CellCoords[] ghostPos)
+        {
+            bool isAllowed = true;
+
+            TetrominoPiece.ClearPieceCells(TetrisGameBoard, _currentPiece.PiecePos);
+
+            for (int i = 0; i < 4; i++)      // for each tetramino cell
+            {
+                int testX = ghostPos[i].X;
+                int testY = ghostPos[i].Y + 1;    // test change lower in y
+
+                if (!GameUtilities.CellCanMoveTo(matrix, testX, testY))
+                    isAllowed = false;       // Check if the move was allowed
+            }
+            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
+
+            return isAllowed;
+        }
+
+        // private void _drawGhostPiece()
+        private void _drawGhostPiece()
+        {
+            CellCoords[] ghostPos = new CellCoords[4];
+            for (int i = 0; i < 4; i++)
+            {
+                ghostPos[i].X = _currentPiece.PiecePos[i].X;
+                ghostPos[i].Y = _currentPiece.PiecePos[i].Y;
+            }
+
+            while (_ghostPieceCanMoveDown(TetrisGameBoard, ghostPos)) // while can move down
+            {
+                for (int i = 0; i < 4; i++)                           // for each ghost piece cell
+                {
+                    ghostPos[i].Y++;                                  // lower piece by incrementing y 1 cell
+                }
+            }
+            for (int i = 0; i < 4; i++)                               // for each cell
+            {
+                if (!GameUtilities.CellIsActive(_currentPiece.PiecePos ,ghostPos[i].X, ghostPos[i].Y))  //draw ghost box if cell is NOT occupied by active tetromino.
+                {
+                    Raylib.DrawRectangleLines(                    // make sure ghost doesn't draw over _currentPiece
+                    ghostPos[i].X * GameSettings.CellSize + (GameSettings.CellSize),
+                    (ghostPos[i].Y * GameSettings.CellSize) + (2 * GameSettings.CellSize),                                // outline ghost cell in white.
+                    GameSettings.CellSize,
+                    GameSettings.CellSize,
+                    Raylib_cs.Color.White);
+                }
+            }
+
+        }
 
         // void DisplayGameBoard(CellColor[,] matrix, int score, int level)
         // Display Game Board.
@@ -154,6 +208,7 @@ namespace FinalProject_CSC260_Tetris
                     Raylib_cs.Color.DarkGray);                                                    // rectangle color DarkGray
                 }                                                                       // This snippet makes the Game Board Cells into a Gridiron.
             }
+            _drawGhostPiece();
 
             // HUD (HEADS UP DISPLAY)
 
