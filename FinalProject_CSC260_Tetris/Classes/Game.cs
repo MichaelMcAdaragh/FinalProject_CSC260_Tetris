@@ -84,25 +84,25 @@ namespace FinalProject_CSC260_Tetris
             switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
-                    _currentPiece = new I_Piece(TetrisGameBoard); break;
+                    _currentPiece = new I_Piece(); break;
 
                 case TetrominoType.O:
-                    _currentPiece = new O_Piece(TetrisGameBoard); break;
+                    _currentPiece = new O_Piece(); break;
 
                 case TetrominoType.T:
-                    _currentPiece = new T_Piece(TetrisGameBoard); break;
+                    _currentPiece = new T_Piece(); break;
 
                 case TetrominoType.S:
-                    _currentPiece = new S_Piece(TetrisGameBoard); break;
+                    _currentPiece = new S_Piece(); break;
 
                 case TetrominoType.Z:
-                    _currentPiece = new Z_Piece(TetrisGameBoard); break;
+                    _currentPiece = new Z_Piece(); break;
 
                 case TetrominoType.J:
-                    _currentPiece = new J_Piece(TetrisGameBoard); break;
+                    _currentPiece = new J_Piece(); break;
 
                 case TetrominoType.L:
-                    _currentPiece = new L_Piece(TetrisGameBoard); break;
+                    _currentPiece = new L_Piece(); break;
             }
             for (int i = 0; i < 4; i++)
             {

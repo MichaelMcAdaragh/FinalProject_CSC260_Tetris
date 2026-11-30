@@ -7,7 +7,7 @@ namespace FinalProject_CSC260_Tetris
     internal class T_Piece : TetrominoPiece
     {
         // T_Piece Constructor
-        public T_Piece(CellColor[,] matrix)
+        public T_Piece()
         {
             // set inital coordinates:
             PiecePos[0].X = 4; PiecePos[0].Y = 0;
