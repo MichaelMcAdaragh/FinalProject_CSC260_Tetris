@@ -9,6 +9,7 @@ namespace FinalProject_CSC260_Tetris
     {
         // Game Fields & Properties:
         internal CellColor[,] TetrisGameBoard;      // Declare Matrix for TetrisGameBoard
+        internal CellColor[,] NextPieceBoard;
         private TetrominoPiece _currentPiece;       // Declare private variable for the current piece.
         private TetrominoPiece _nextPiece;          // Variable to store next piece
         private Random _rng;                        // Declare variable for private Random Number Object.
@@ -37,6 +38,7 @@ namespace FinalProject_CSC260_Tetris
         {
             _gameIsOver = false;
             TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];   // Tetris Game Board is an CellColor matrix.
+            NextPieceBoard = new CellColor[GameSettings.NextPieceWidth, GameSettings.NextPieceHeight];
             _rng = new Random();                                                        // Instantiate pseudorandom number generator.
             
 
@@ -53,6 +55,7 @@ namespace FinalProject_CSC260_Tetris
             _congratsTimeAllowed = 0;
             
             _currentPiece = _spawnTetromino(_randomBagofSeven()); // game is over if NOT spawn random tetromino is successful
+            TetrominoPiece.SpawnOffsetPiece(TetrisGameBoard, _currentPiece, 3,0); //x,y
             _nextPiece = _spawnTetromino(_randomBagofSeven());
             RestartIsRequested = false;
 
@@ -77,7 +80,7 @@ namespace FinalProject_CSC260_Tetris
         }
 
 
-        // private void _spawnRandomTetromino(CellColor[,] matrix)
+        // private void _spawnTetromino(CellColor[,] matrix)
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
         private TetrominoPiece _spawnTetromino(TetrominoType pieceType)
         {
@@ -85,7 +88,7 @@ namespace FinalProject_CSC260_Tetris
 
             TetrominoPiece piece = null;            
 
-            switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.
+            switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.  ////////////////////////////////////////////////////////////Test/////////////////////////////////
             {                                        // saved as _currentPiece
                 case TetrominoType.I:
                     piece = new I_Piece(); break;
@@ -238,21 +241,22 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                 24,
                 Raylib_cs.Color.White);
 
-            
+            GameUtilities.ClearBoard(NextPieceBoard, GameSettings.NextPieceWidth, GameSettings.NextPieceHeight); //rows cols
+            TetrominoPiece.FillPieceCells(NextPieceBoard, _nextPiece.PiecePos, _nextPiece.PieceColor);
 
-            for (int row = 0; row < 6; row++)                           // nested for loop is drawn same as terminal output.
+            for (int row = 0; row < GameSettings.NextPieceHeight; row++)                           // nested for loop is drawn same as terminal output.
             {
-                for (int col = 0; col < 5; col++)                        // but pixel math instead of ASCII characters.
+                for (int col = 0; col < GameSettings.NextPieceWidth; col++)                        // but pixel math instead of ASCII characters.
                 {
-                    // My Adaptation of the following Claude Snippet:
-                   // Raylib.DrawRectangle(                                               // fills each cell with the correct cell color.
-                   // col * GameSettings.CellSize + (GameSettings.CellSize),              // calculates current pos X in pixels
-                   // row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
-                   // GameSettings.CellSize,                                              // rectangle width in pixels
-                   // GameSettings.CellSize,                                              // rectangle height in pixels
-                   // _toRayLibColor(TetrisGameBoard[col, row])); // !!!! Fills cell in with the correct cell color for its game board position. !!!!
-
-                    // This Snippet from Claude:
+                    if (!_gameIsOver)
+                    {
+                        Raylib.DrawRectangle(                                               // fills each cell with the correct cell color.
+                        col * GameSettings.CellSize + (hudOffsetX),                          // calculates current pos X in pixels
+                        row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
+                        GameSettings.CellSize,                                              // rectangle width in pixels
+                        GameSettings.CellSize,                                              // rectangle height in pixels
+                        _toRayLibColor(NextPieceBoard[col, row])); // !!!!                  Fills cell in with the correct cell color for its game board position. !!!!
+                    }
                     Raylib.DrawRectangleLines(                                          // draws a gray rectangle around each cell.
                     col * GameSettings.CellSize + (hudOffsetX),              // calculates current pos X in pixels
                     row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels
@@ -424,6 +428,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                     _totalRowsCleared += rowsCompleted;
                     _checkForLevelUp(changeInTime);                             // can change increase congrats time allowed
                     _currentPiece = _nextPiece;                                 // next piece becomes current piece.
+                    TetrominoPiece.SpawnOffsetPiece(TetrisGameBoard, _currentPiece, 3, 0);
                     _gameIsOver = !_newPieceCanSpawn();                         // game is over if new piece can't spawn
                     _nextPiece = _spawnTetromino(_randomBagofSeven());    // replenish next tetromino
                 }

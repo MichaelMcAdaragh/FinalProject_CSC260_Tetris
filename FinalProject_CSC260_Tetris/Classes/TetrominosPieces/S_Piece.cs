@@ -10,13 +10,13 @@ namespace FinalProject_CSC260_Tetris
         public S_Piece()
         {
             // set inital coordinates:
-            PiecePos[0].X = 4; PiecePos[0].Y = 0;
-            PiecePos[1].X = 5; PiecePos[1].Y = 0;
-            PiecePos[2].X = 3; PiecePos[2].Y = 1;
-            PiecePos[3].X = 4; PiecePos[3].Y = 1;
+            PiecePos[0].X = 1; PiecePos[0].Y = 0;
+            PiecePos[1].X = 2; PiecePos[1].Y = 0;
+            PiecePos[2].X = 0; PiecePos[2].Y = 1;
+            PiecePos[3].X = 1; PiecePos[3].Y = 1;
 
             // set pivot coordinates:
-            PiecePivot.X = 4; PiecePivot.Y = 1;
+            PiecePivot.X = 1; PiecePivot.Y = 1;
 
             // set piece color
             PieceColor = CellColor.Green;

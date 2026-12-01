@@ -4,7 +4,7 @@
     {
         // TetrominoPiece Fields & Properties:        
         public CellCoords[] PiecePos { get; protected set; } = new CellCoords[4]; // Array of xy int coord structs that represents each of the piece's cell positions.
-        protected PivotCoords PiecePivot;  // xy double coord struct that represents the exact radial pivot of the piece's rotation.
+        internal PivotCoords PiecePivot;  // xy double coord struct that represents the exact radial pivot of the piece's rotation.
         public CellColor PieceColor { get; protected set; }    // stores the enumerated cell color of the piece.
         protected int PieceRotationState = (int)RotationState.Deg000; // store rotation state. initialized at zero degrees.
         public int MaxBottomRotationsAllowed = 15; // limits infinity spins to 15       
@@ -51,6 +51,18 @@
         public static void ClearPieceCells(CellColor[,] matrix, CellCoords[] piece)
         {
             FillPieceCells(matrix, piece, CellColor.Empty);   // turn off current cells
+        }
+
+        public static void SpawnOffsetPiece(CellColor[,] matrix, TetrominoPiece piece, int newX, int newY)
+        {
+            for (int i = 0; i < 4; i++)      // for each tetramino cell
+            {
+                piece.PiecePos[i].X += newX;    // apply change in x
+                piece.PiecePos[i].Y += newY;    // apply change in y
+            }
+
+            piece.PiecePivot.X += newX;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
+            piece.PiecePivot.Y += newY;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
         }
 
         // protected void ShiftPos(Direction direction)

@@ -1,4 +1,6 @@
-﻿namespace FinalProject_CSC260_Tetris
+﻿using System.Data;
+
+namespace FinalProject_CSC260_Tetris
 {
     public static class GameUtilities
     {
@@ -63,7 +65,7 @@
         // OTHER UTILITIES //
 
         // private void _clearRow()
-        // Clear a given row.
+        // Clear a given row
         public static void ClearRowCells(CellColor[,] matrix, int givenRow)
         {
             for (int col = 0; col < GameSettings.Width; col++)          // work left to right
@@ -84,6 +86,16 @@
                     matrix[col, row] = CellColor.Empty;         // turn off the cell
                     if (row < GameSettings.Height)
                         matrix[col, row + 1] = cellColor;       // fill in the cell below it.
+                }
+            }
+        }
+        public static void ClearBoard(CellColor[,] matrix,int width, int height)
+        {
+            for (int rows = 0; rows < height; rows++)
+            {
+                for (int cols = 0; cols < width; cols++)
+                {
+                    matrix[cols, rows] = CellColor.Empty;
                 }
             }
         }
