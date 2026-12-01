@@ -16,7 +16,7 @@ namespace FinalProject_CSC260_Tetris
             PiecePos[3].X = 3; PiecePos[3].Y = 1;
 
             // set pivot coordinates:
-            PiecePivot.X = 1; PiecePivot.Y = 1;
+            PiecePivot.X = 2; PiecePivot.Y = 1;
 
             // set piece color
             PieceColor = CellColor.Orange;
