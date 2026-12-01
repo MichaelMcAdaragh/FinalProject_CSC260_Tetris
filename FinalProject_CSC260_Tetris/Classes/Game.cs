@@ -8,62 +8,80 @@ namespace FinalProject_CSC260_Tetris
     internal class Game
     {
         // Game Fields & Properties:
+        // game pieces
         internal CellColor[,] TetrisGameBoard;      // Declare Matrix for TetrisGameBoard
-        internal CellColor[,] NextPieceBoard;
         private TetrominoPiece _currentPiece;       // Declare private variable for the current piece.
+        internal CellColor[,] NextPieceBoard;
         private TetrominoPiece _nextPiece;          // Variable to store next piece
+        // random pieces
         private Random _rng;                        // Declare variable for private Random Number Object.
         private List<TetrominoType> _bagOfSevenPieces = new List<TetrominoType>(); // need to initialize this so its not null.
-
-        private double _timer;
-        private double _moveTimeAllowed;
+        // timers
+        private double _timer;                          // loop's accumulation timer
+        private double _moveTimeAllowed;                // loop's timer limits
         private double _fallMoveTimeAllowed;
-        protected double _hardDropLagTimer = 0.02;
+
+        private double _levelUpCongratsTimeAllowed;     // countdown timers
+        private double _congratsTimeAllowed;
+
+        private string _congratsString;                 // a string to relay a congrats based on number of rows cleared
 
         private bool _gameIsOver;
         public bool RestartIsRequested { get; private set; }
-        private int _score;     // Score and Level can be read from anywhere,
+
+        private int _score;                         // score and level
         private int _totalRowsCleared;
         public int Level
         {
             get { return _totalRowsCleared / 10; }   // Level is based on rows cleared. calculates every time value is needed.
         }
-        private int _highestLevel;                 // tracks highest level year achieved.
-        private double _levelUpCongratsTimeAllowed;
-        private double _congratsTimeAllowed;
-        private string _congratsString;
+        private int _highestLevel;                 // tracks highest level yet achieved.
+        
         
         // Default Game Constructor
         public Game()
-        {
+        {   
+            // set game status flags
             _gameIsOver = false;
-            TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];   // Tetris Game Board is an CellColor matrix.
-            NextPieceBoard = new CellColor[GameSettings.NextPieceWidth, GameSettings.NextPieceHeight];
-            _rng = new Random();                                                        // Instantiate pseudorandom number generator.
-            
+            RestartIsRequested = false;
 
-            _score = 0;                                                                  // Score and Level start at Zero.
+            // initialize matrices
+            TetrisGameBoard = new CellColor[GameSettings.Width, GameSettings.Height];
+            NextPieceBoard = new CellColor[GameSettings.NextPieceWidth, GameSettings.NextPieceHeight];
+            
+            // initialize random number generator
+            _rng = new Random();    
+            
+            // initialize scoreboard valued
+            _score = 0;                  
             _totalRowsCleared = 0;
             _highestLevel = 0;           
 
-            _timer = 0; // secs 
+            // set timers - time in seconds
+            _timer = 0;                         // accumulation timer
             
-            _moveTimeAllowed = 1; // secs                                                   // game loop interval starts at 2 secs
-            _fallMoveTimeAllowed = _moveTimeAllowed;                                        // game loop move timer starts at 0
+            _moveTimeAllowed = 1;               // time limits
+            _fallMoveTimeAllowed = 1; 
 
-            _levelUpCongratsTimeAllowed = 0;
+            _levelUpCongratsTimeAllowed = 0;    // countdown timers
             _congratsTimeAllowed = 0;
             
-            _currentPiece = _spawnTetromino(_randomBagofSeven()); // game is over if NOT spawn random tetromino is successful
-            TetrominoPiece.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3,0); //x,y
+            //spawn current piece
+            _currentPiece = _spawnTetromino(_randomBagofSeven());
+            GameUtilities.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3,0); //x,y
+            
+            //spawn next piece
             _nextPiece = _spawnTetromino(_randomBagofSeven());
-            RestartIsRequested = false;
 
-            // activate piece cells
+            //activate piece cells on tetris and next boards
             TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece);
+            TetrominoPiece.FillPieceCells(NextPieceBoard, _nextPiece);
         }
 
         // Game Methods
+        // TetrominoType _randomBagofSeven()
+        // 7bag random algorithm: fills a "bag" with all 7 tetrominos. Draw one at random, remove it from the bag and returns it. when bag is empty process repeats.
+        // prevents piecetype droughts/streaks to make game more fun than pure random. 
         private TetrominoType _randomBagofSeven()
         {
             // 7Bag algorithm makes game way fairer and good example of Lists.
@@ -78,18 +96,16 @@ namespace FinalProject_CSC260_Tetris
             _bagOfSevenPieces.Remove(pieceType);
             return pieceType;                                                         // remove the piece from the bag.
         }
-
-
-        // private void _spawnTetromino(CellColor[,] matrix)
+        // void _spawnTetromino()
         // Spawns a Random New Tetromino at the Center of the Game Board and stores it's class object type to _currentPiece.
-        private TetrominoPiece _spawnTetromino(TetrominoType pieceType)
+        private TetrominoPiece? _spawnTetromino(TetrominoType pieceType)
         {
-            _moveTimeAllowed = _fallMoveTimeAllowed;            
+            _moveTimeAllowed = _fallMoveTimeAllowed;    // if piece was on the bottom row _moveTimeAllowed was changed to 1 sec by HandleUserInput()          
+                                                        // this assigns it back to the value of _fallMoveTimeAllowed for the new tetromino instance.
+            TetrominoPiece piece;            
 
-            TetrominoPiece piece = null;            
-
-            switch (pieceType)  // tetromino types instantiated by switch with psuedorandom TetrominoType parameter.  ////////////////////////////////////////////////////////////Test/////////////////////////////////
-            {                                        // saved as _currentPiece
+            switch (pieceType)
+            {                    
                 case TetrominoType.I:
                     piece = new I_Piece(); break;
 
@@ -110,9 +126,13 @@ namespace FinalProject_CSC260_Tetris
 
                 case TetrominoType.L:
                     piece = new L_Piece(); break;
+
+                default: piece = null; break;
             }
             return piece;
         }
+        //bool _newPieceCanSpawn()
+        // returns a bool base on if the current piece's coordinates are already occupied.
         private bool _newPieceCanSpawn()
         {
             bool succeeded = true;  // return true or false. if cannot spawn game is over.
@@ -428,7 +448,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                     _totalRowsCleared += rowsCompleted;
                     _checkForLevelUp(changeInTime);                             // can change increase congrats time allowed
                     _currentPiece = _nextPiece;                                 // next piece becomes current piece.
-                    TetrominoPiece.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3, 0);
+                    GameUtilities.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3, 0);
                     _gameIsOver = !_newPieceCanSpawn();                         // game is over if new piece can't spawn
                     _nextPiece = _spawnTetromino(_randomBagofSeven());    // replenish next tetromino
                 }
@@ -492,8 +512,8 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
             }
         }
 
-        // private void _checkScoreForLevelUp(int score)
-        // check score and increment level if eligible.
+        // void _checkForLevelUp(int score)
+        // check score and increment level if eligible. if level up, decay _fallmovetime allowed, set new _highestLevel, put three second on the _levelUpCongratsTimeAllowed.
         private void _checkForLevelUp(double changeInTime)
         {            
             if (Level > _highestLevel) // if a level up occured

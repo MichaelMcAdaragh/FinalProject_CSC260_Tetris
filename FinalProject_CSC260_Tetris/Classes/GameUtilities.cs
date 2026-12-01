@@ -5,13 +5,13 @@ namespace FinalProject_CSC260_Tetris
     public static class GameUtilities
     {
         // BOUNDS CHECKING & COLLISION //
-        // private bool CellsAreInBounds(int width, int height)
-        // test if cells are in bounds
+        // bool CellsAreInBounds()
+        // test if cells at a givern set of xy coordinates are in bounds
         public static bool CellInBounds(int testX, int testY)    // Takes the width and height of an array.
         {
             bool inBounds = true;
 
-            if (testX < 0 || testX >= GameSettings.Width)
+            if (testX < 0 || testX >= GameSettings.Width)       // If a piece's index is not in the matrix,
                 inBounds = false;
 
             if (testY < 0 || testY >= GameSettings.Height)
@@ -19,10 +19,9 @@ namespace FinalProject_CSC260_Tetris
 
             return inBounds;
         }
-
-        // private bool CellsAreEmpty(CellColor[,] matrix)
-        // test if cells are empty
-        public static bool CellIsEmpty(CellColor[,] matrix, int testX, int testY)    // used by class Game method int _rowsCompleted(). 
+        // bool CellsAreEmpty()
+        // test if cells at a given set of xy coordinates are empty
+        public static bool CellIsEmpty(CellColor[,] matrix, int testX, int testY) 
         {
             if (matrix[testX, testY] > 0)           // All Cellcolor Enums other than empty have values greater than zero.
                 return false;                       // Thus if value stored at specific Tetrisboard cell is > 0 then it is !empty
@@ -63,9 +62,21 @@ namespace FinalProject_CSC260_Tetris
         }
 
         // OTHER UTILITIES //
+        //void ApplySpawnOffset()
+        internal static void ApplySpawnOffset(CellColor[,] matrix, TetrominoPiece piece, int newX, int newY)
+        {
+            for (int i = 0; i < 4; i++)      // for each tetramino cell
+            {
+                piece.PiecePos[i].X += newX;    // apply change in x
+                piece.PiecePos[i].Y += newY;    // apply change in y
+            }
 
+            piece.PiecePivot.X += newX;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
+            piece.PiecePivot.Y += newY;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
+        }
         // private void _clearRow()
         // Clear a given row
+
         public static void ClearRowCells(CellColor[,] matrix, int givenRow)
         {
             for (int col = 0; col < GameSettings.Width; col++)          // work left to right
