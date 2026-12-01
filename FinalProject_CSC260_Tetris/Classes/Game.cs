@@ -55,12 +55,12 @@ namespace FinalProject_CSC260_Tetris
             _congratsTimeAllowed = 0;
             
             _currentPiece = _spawnTetromino(_randomBagofSeven()); // game is over if NOT spawn random tetromino is successful
-            TetrominoPiece.SpawnOffsetPiece(TetrisGameBoard, _currentPiece, 3,0); //x,y
+            TetrominoPiece.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3,0); //x,y
             _nextPiece = _spawnTetromino(_randomBagofSeven());
             RestartIsRequested = false;
 
             // activate piece cells
-            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
+            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece);
         }
 
         // Game Methods
@@ -156,7 +156,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
         {
             bool isAllowed = true;
 
-            TetrominoPiece.ClearPieceCells(TetrisGameBoard, _currentPiece.PiecePos);
+            TetrominoPiece.ClearPieceCells(TetrisGameBoard, _currentPiece);
 
             for (int i = 0; i < 4; i++)      // for each tetramino cell
             {
@@ -166,7 +166,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                 if (!GameUtilities.CellCanMoveTo(matrix, testX, testY))
                     isAllowed = false;       // Check if the move was allowed
             }
-            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece.PiecePos, _currentPiece.PieceColor);
+            TetrominoPiece.FillPieceCells(TetrisGameBoard, _currentPiece, _currentPiece.PieceColor);
 
             return isAllowed;
         }
@@ -242,7 +242,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                 Raylib_cs.Color.White);
 
             GameUtilities.ClearBoard(NextPieceBoard, GameSettings.NextPieceWidth, GameSettings.NextPieceHeight); //rows cols
-            TetrominoPiece.FillPieceCells(NextPieceBoard, _nextPiece.PiecePos, _nextPiece.PieceColor);
+            TetrominoPiece.FillPieceCells(NextPieceBoard, _nextPiece);
 
             for (int row = 0; row < GameSettings.NextPieceHeight; row++)                           // nested for loop is drawn same as terminal output.
             {
@@ -428,7 +428,7 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                     _totalRowsCleared += rowsCompleted;
                     _checkForLevelUp(changeInTime);                             // can change increase congrats time allowed
                     _currentPiece = _nextPiece;                                 // next piece becomes current piece.
-                    TetrominoPiece.SpawnOffsetPiece(TetrisGameBoard, _currentPiece, 3, 0);
+                    TetrominoPiece.ApplySpawnOffset(TetrisGameBoard, _currentPiece, 3, 0);
                     _gameIsOver = !_newPieceCanSpawn();                         // game is over if new piece can't spawn
                     _nextPiece = _spawnTetromino(_randomBagofSeven());    // replenish next tetromino
                 }

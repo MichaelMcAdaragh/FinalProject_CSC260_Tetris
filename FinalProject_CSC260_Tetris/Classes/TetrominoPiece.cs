@@ -16,7 +16,7 @@
 /* 0 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0, 2),   new CellCoords(-1, 2)},  // 0  // note, y coords must be inverted                                                                                                                   // 
 /* 0 -> L */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1,-1),  new CellCoords(0, 2),   new CellCoords( 1, 2)},  // 1
 
-/* R -> 0 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0,-2),   new CellCoords( 1,-2)},  // 2
+/* R -> 0 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0,-2),   new CellCoords( 1,-2)},  // 2    // recall this declares a prefilled array of cellCoord structs
 /* R -> 2 */   {new CellCoords(0,0),  new CellCoords( 1, 0),   new CellCoords( 1, 1),  new CellCoords(0,-2),   new CellCoords( 1,-2)},  // 3
                                                                                                                       // 
 /* 2 -> R */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1,-1),  new CellCoords(0, 2),   new CellCoords(-1, 2)},  // 4
@@ -25,9 +25,9 @@
 /* L -> 2 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0,-2),   new CellCoords(-1,-2)},  // 6
 /* L -> 0 */   {new CellCoords(0,0),  new CellCoords(-1, 0),   new CellCoords(-1, 1),  new CellCoords(0,-2),   new CellCoords(-1,-2)},  // 7
         };
-        protected virtual CellCoords[,] DefaultKickOffsets { get { return _defaultKickOffsets; } }
+        protected virtual CellCoords[,] DefaultKickOffsets { get { return _defaultKickOffsets; } }      // Allow I piece to override this kick offset table with its own
 
-        // protected virtual CellCoords[,] KickOffSets => _defaultKickOffsets;
+        // protected virtual CellCoords[,] KickOffSets => _defaultKickOffsets; // shorthand syntax for the same thing
 
         // Legend from tetris.wiki/Super_Rotation_System page:
         // 0 = spawn state
@@ -38,22 +38,32 @@
         // TetrominoPiece METHODS:
         // PIECE MOVEMENT AND MANIPULATION //
 
-        // protected void FillCells(CellColor[,] matrix, Cell Coords[] piece)
-        public static void FillPieceCells(CellColor[,] matrix, CellCoords[] piecePos, CellColor color)
+        // CLASS METHODS:
+
+        // void FillCells()
+        internal static void FillPieceCells(CellColor[,] matrix , TetrominoPiece piece) // for general use.
         {
             for (int i = 0; i < 4; i++)
             {
-                matrix[piecePos[i].X, piecePos[i].Y] = color; // set current cells to given cell color
+                matrix[piece.PiecePos[i].X, piece.PiecePos[i].Y] = piece.PieceColor; // set current cells to given cell's default color
             }
         }
-
-        // protected void ClearCells(CellColor[,] matrix, CellCoords[] piece)
-        public static void ClearPieceCells(CellColor[,] matrix, CellCoords[] piece)
+        //void FillCells() method overload
+        internal static void FillPieceCells(CellColor[,] matrix, TetrominoPiece piece, CellColor color) // method overloaded with CellColor color for use in ClearPieceCells()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                matrix[piece.PiecePos[i].X, piece.PiecePos[i].Y] = color; // set current cells to given cell color
+            }
+        }
+        //void ClearCells()
+        internal static void ClearPieceCells(CellColor[,] matrix, TetrominoPiece piece)
         {
             FillPieceCells(matrix, piece, CellColor.Empty);   // turn off current cells
         }
 
-        public static void SpawnOffsetPiece(CellColor[,] matrix, TetrominoPiece piece, int newX, int newY)
+        //void ApplySpawnOffset()
+        internal static void ApplySpawnOffset(CellColor[,] matrix, TetrominoPiece piece, int newX, int newY)
         {
             for (int i = 0; i < 4; i++)      // for each tetramino cell
             {
@@ -64,14 +74,15 @@
             piece.PiecePivot.X += newX;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
             piece.PiecePivot.Y += newY;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
         }
+        // INSTANCE METHODS
 
-        // protected void ShiftPos(Direction direction)
-        // move tetromino left, right, and down. returns status of its success as a bool.
-        private bool _pieceShiftedSuccessfully(CellColor[,] matrix, int change_x, int change_y)  // change in x: -- = left, ++ = right. change in y: ++ = down, -- = N/A.
+        // bool _pieceIsSuccessfullyShifted()
+        // shifts piece to a set of x-y parameters and returns status of its success or failure as a bool.
+        private bool _pieceSuccessfullyShifted(CellColor[,] matrix, int change_x, int change_y)  // change in x: -- = left, ++ = right. change in y: ++ = down, -- = N/A.
         {
             if (PieceCanMove(matrix, change_x, change_y))  // Disallows illegal position shifts
             {
-                ClearPieceCells(matrix, PiecePos);              // empty Current Cells 
+                ClearPieceCells(matrix, this);              // empty Current Cells 
 
                 for (int i = 0; i < 4; i++)      // for each tetramino cell
                 {
@@ -79,10 +90,10 @@
                     PiecePos[i].Y += change_y;    // apply change in y
                 }
 
-                PiecePivot.X += change_x;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
+                PiecePivot.X += change_x;        // update the x-y pos of pivot to reflect the new positions of the piece's cells
                 PiecePivot.Y += change_y;
 
-                FillPieceCells(matrix, PiecePos, PieceColor);  // fill cells In at New Position.
+                FillPieceCells(matrix, this);  // fill cells In at New Position.
 
                 return true;
             }
@@ -90,41 +101,40 @@
                 return false;
         }
 
-        // public void Move(CellColor[,] matrix, Direction direction)
-        // Move tetromino left, right, or down
-
+        // bool Move()
+        // moves tetromino left, right, or down based on a directional parameter and returns status of its success or failure as a bool.
         public bool Move(CellColor[,] matrix, Direction direction)      // MOVE FUNCTION
         {
-            bool shiftedSuccessfully;
+            bool Success;
 
             switch (direction)
             {
                 case Direction.Left:                        // LEFT                  
-                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, -1, 0); // (x--, y + 0)
+                    Success = _pieceSuccessfullyShifted(matrix, -1, 0); // (x--, y + 0)
                     break;
 
                 case Direction.Right:                       // RIGHT
-                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, 1, 0); // (x++, y + 0);
+                    Success = _pieceSuccessfullyShifted(matrix, 1, 0); // (x++, y + 0);
                     break;
 
                 case Direction.Down:                        // DOWN
-                    shiftedSuccessfully = _pieceShiftedSuccessfully(matrix, 0, 1); // (x + 0, y++)
+                    Success = _pieceSuccessfullyShifted(matrix, 0, 1); // (x + 0, y++)
                     break;
 
-                default: shiftedSuccessfully = false; break;                    
+                default: Success = false; break;                    
             }
-            return shiftedSuccessfully;
+            return Success;
         }
 
-        // private void _rotatedSuccessfully(CellColor[,] matrix, RotationalDirection direction)
-        // attempts to apply rotation and returns if it was successful or not.
+        // bool _rotatedSuccessfully()
+        // attempts to apply a rotation and returns if it was successful or not as a bool.
         private bool _rotatedSuccessfully(CellColor[,] matrix, RotationalDirection direction)
         {
-            CellCoords? validKick = _validKick(matrix, direction);
+            CellCoords? validKick = _validKick(matrix, direction);      
             if (validKick == null)
                 return false;                   // exits here and returns false if _validKick() returns null.
                                                 // implied else:
-            ClearPieceCells(matrix, PiecePos);  // erase piece so its new position doesn't intersect with itself
+            ClearPieceCells(matrix, this);  // erase piece so its new position doesn't intersect with itself
 
             for (int i = 0; i < 4; i++)         // for each cell in the piece
             {
@@ -151,12 +161,13 @@
             else if (direction == RotationalDirection.CounterClockwise)                         // final position is the remainder of the sum of rotations.
                 PieceRotationState = (PieceRotationState + 4 - (int)RotationState.Deg090) % 4;  // +4 term insures result is positive number--as it should be
 
-            FillPieceCells(matrix, PiecePos, PieceColor);
+            FillPieceCells(matrix, this);
             return true;
         }   //RotationDegree.090 == 1. Each Piece has 4 rotation states Deg000 == 0, Deg090 == 1, Deg180 == 2, Deg270 == 3
 
-        // public virtual void Move(CellColor[,] matrix, RotationalDirection rotationalDirection)
-        // Rotate tetromino clockwise or counterclockwise.
+        // Move Method Overload. Takes type RotationalDirection instead of type Direction.
+        // bool Move()
+        // moves tetromino left, right, or down based on a rotational direction parameter and returns status of its success or failure as a bool.
         public bool Move(CellColor[,] matrix, RotationalDirection direction)
         {
             if (direction == RotationalDirection.Clockwise)                                       // NEED TO DRAW OUT BY HAND!!!
@@ -169,7 +180,7 @@
         // Checks if a piece can move to a given x y coordinate offset.
         public bool PieceCanMove(CellColor[,] matrix, int change_x, int change_y)    // Used by game loop to determine between droptime and locktime.
         {
-            ClearPieceCells(matrix, PiecePos);
+            ClearPieceCells(matrix, this);
 
             bool isAllowed = true;
 
@@ -182,7 +193,7 @@
                     isAllowed = false;       // Check if the move was allowed
             }
 
-            FillPieceCells(matrix, PiecePos, PieceColor);
+            FillPieceCells(matrix, this);
 
             return isAllowed;
         }        
@@ -239,7 +250,7 @@
             CellCoords testPiecePos;                 // xy struct to store test coordinates
             CellCoords? validKick = null;            // if still null after method, then no valid kick. this is returned.
 
-            ClearPieceCells(matrix, PiecePos);       // Clear Piece From Game Board Matrix.            
+            ClearPieceCells(matrix, this);           // Clear Piece From Game Board Matrix.            
 
             int attempts = 0;
             bool? kickSucceeded = false;
@@ -291,7 +302,7 @@
 
                 attempts++;
             }
-            FillPieceCells(matrix, PiecePos, PieceColor);                // "Draw" Piece's New Location On Game Board Matrix.
+            FillPieceCells(matrix, this);                // "Draw" Piece's New Location On Game Board Matrix.
             return validKick;
         }
     }
