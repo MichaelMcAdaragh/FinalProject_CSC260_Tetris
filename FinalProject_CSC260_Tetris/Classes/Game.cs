@@ -251,8 +251,8 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
                     if (!_gameIsOver)
                     {
                         Raylib.DrawRectangle(                                               // fills each cell with the correct cell color.
-                        col * GameSettings.CellSize + (hudOffsetX),                          // calculates current pos X in pixels
-                        row * GameSettings.CellSize + (2 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
+                        col * GameSettings.CellSize + (hudOffsetX + GameSettings.CellSize),                          // calculates current pos X in pixels
+                        row * GameSettings.CellSize + (3 * GameSettings.CellSize),          // calculates current pos Y in pixels   //lower the print out
                         GameSettings.CellSize,                                              // rectangle width in pixels
                         GameSettings.CellSize,                                              // rectangle height in pixels
                         _toRayLibColor(NextPieceBoard[col, row])); // !!!!                  Fills cell in with the correct cell color for its game board position. !!!!
@@ -269,21 +269,21 @@ private Raylib_cs.Color _toRayLibColor(CellColor color)   // This Conversion All
             // Score Level & Rows Cleared HUD
             Raylib.DrawText($"Score:\n\nLevel:\n\nRows:",      // Score
                 hudOffsetX,
-                (9 * GameSettings.CellSize),
-                25,
+                (7 * GameSettings.CellSize),
+                27,
                 Raylib_cs.Color.White);
 
             Raylib.DrawText($"{_score} \n\n{Level} \n\n{_totalRowsCleared}",      // Score
                 hudOffsetX + (3 * GameSettings.CellSize),
-                (9 * GameSettings.CellSize),
-                25,
+                (7 * GameSettings.CellSize),
+                27,
                 Raylib_cs.Color.White);
 
 
             // Availible Moves Prompt
-            Raylib.DrawText($"Moves:\n\nArrow Keys:\nLeft, Right, Down\n\nSpace Bar:\nHard Drop \n\nD : CounterClockwise\nF : Clockwise",  // Level
+            Raylib.DrawText($"Moves:\n\nArrow Keys:\nLeft, Right, Down\n\nSpace Bar:\nHard Drop \n\nD Key:\nCounterClockwise\n\nF Key:\nClockwise",  // Level
                 hudOffsetX,
-                (14 * GameSettings.CellSize),
+                (12 * GameSettings.CellSize),
                 24,
                 Raylib_cs.Color.White);
 
