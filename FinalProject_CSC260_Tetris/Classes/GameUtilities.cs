@@ -62,6 +62,23 @@ namespace FinalProject_CSC260_Tetris
         }
 
         // OTHER UTILITIES //
+        // private Color _toRayLibColor(Cellcolor color)
+        // convert from CellColor to RayLib Color.
+        public static Raylib_cs.Color ToRayLibColor(CellColor color)   // This Conversion Allows abstraction between Raylib and my Underlying Logic.
+        {
+            return color switch                         // Cool switch syntax!!! outputs corresponding Color (Raylib) from CellColor inputs.
+            {
+                CellColor.Empty => Raylib_cs.Color.Black,
+                CellColor.Cyan => new Raylib_cs.Color(0, 255, 255, 255),    // Custom Cyan Color
+                CellColor.Yellow => Raylib_cs.Color.Yellow,
+                CellColor.Purple => Raylib_cs.Color.Purple,
+                CellColor.Green => Raylib_cs.Color.Green,
+                CellColor.Red => Raylib_cs.Color.Red,
+                CellColor.Blue => Raylib_cs.Color.Blue,
+                CellColor.Orange => Raylib_cs.Color.Orange,
+                _ => Raylib_cs.Color.Black
+            };
+        }
         //void ApplySpawnOffset()
         internal static void ApplySpawnOffset(CellColor[,] matrix, TetrominoPiece piece, int newX, int newY)
         {
@@ -74,9 +91,8 @@ namespace FinalProject_CSC260_Tetris
             piece.PiecePivot.X += newX;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
             piece.PiecePivot.Y += newY;        // since move was allowed, update the x-y pos of pivot to reflect the new positions of the piece's cells
         }
-        // private void _clearRow()
-        // Clear a given row
-
+        // void _clearRowCells()
+        // clear a given rows cells.
         public static void ClearRowCells(CellColor[,] matrix, int givenRow)
         {
             for (int col = 0; col < GameSettings.Width; col++)          // work left to right
@@ -84,7 +100,6 @@ namespace FinalProject_CSC260_Tetris
                 matrix[col, givenRow] = CellColor.Empty;
             }
         }
-
         // private void _lowerCells(int row)
         // lower the cells above the given row
         public static void LowerCells(CellColor[,] matrix, int givenRow)
@@ -100,6 +115,35 @@ namespace FinalProject_CSC260_Tetris
                 }
             }
         }
+        // int _clearRowsAndReportQuantity()
+        // Check if row is completed, clear completed rows, return count of completed rows.
+        public static int ClearRowsAndReportQuantity(CellColor[,] matrix)
+        {
+            int rowsCompleted = 0;
+
+            for (int row = 0; row < GameSettings.Height; row++)         // Go thru every row
+            {
+                int cellsOccupied = 0;
+
+                for (int col = 0; col < GameSettings.Width; col++)      // Go thru every column
+                {
+                    if (!CellIsEmpty(matrix, col, row))   // if the cells at the given point are Not Empty:
+                    {
+                        cellsOccupied++;    // increment cells occupied.
+                    }
+                }
+                if (cellsOccupied == 10)    // if every cell in the row is occupied
+                {
+                    ClearRowCells(matrix, row);
+                    LowerCells(matrix, row);
+                    rowsCompleted++;
+                }
+            }
+            return rowsCompleted;
+        }
+        
+        // void ClearBoard()
+        // sets every value in a given matrix to CellColor.Empty
         public static void ClearBoard(CellColor[,] matrix,int width, int height)
         {
             for (int rows = 0; rows < height; rows++)
@@ -110,5 +154,25 @@ namespace FinalProject_CSC260_Tetris
                 }
             }
         }
+        // RANDOM
+        // TetrominoType _randomBagofSeven()
+        // 7bag random algorithm: fills a "bag" with all 7 tetrominos. Draw one at random, remove it from the bag and returns it. when bag is empty process repeats.
+        // prevents piecetype droughts/streaks to make game more fun than pure random. 
+        private static List<TetrominoType> _bagOfSevenPieces = new List<TetrominoType>(); // need to initialize this so its not null.
+        public static TetrominoType RandomBagofSeven(Random rng)
+        {
+            // 7Bag algorithm makes game way fairer and good example of Lists.
+            if (_bagOfSevenPieces.Count() == 0)                                 // if random piece bag is empty
+            {
+                foreach (TetrominoType type in Enum.GetValues<TetrominoType>()) // get the value of every enum in the enum TetrominoType
+                {
+                    _bagOfSevenPieces.Add(type);                                // Add each on to the list.
+                }
+            }
+            TetrominoType pieceType = _bagOfSevenPieces[rng.Next(0, _bagOfSevenPieces.Count())];
+            _bagOfSevenPieces.Remove(pieceType);
+            return pieceType;                                                         // remove the piece from the bag.
+        }
+        
     }
 }
